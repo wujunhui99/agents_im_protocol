@@ -30,7 +30,8 @@ service Admin {
 message AdminUser {
   string user_id = 1;
   string account_id = 2;
-  string identifier = 3;
+  // Deprecated: 不再赋值；管理后台展示 email。
+  string identifier = 3 [deprecated = true];
   string display_name = 4;
   string name = 5;
   string gender = 6;
@@ -41,6 +42,7 @@ message AdminUser {
   string avatar_url = 11;
   string created_at = 12;
   string updated_at = 13;
+  string email = 14;
 }
 
 message AdminMessage {

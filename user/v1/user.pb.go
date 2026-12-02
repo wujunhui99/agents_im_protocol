@@ -24,20 +24,23 @@ const (
 // UserEntity is the V0 transport message for an Account/Profile aggregate. user_id is
 // the compatibility alias for internal account_id.
 type UserEntity struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Gender        string                 `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate     string                 `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region        string                 `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
-	CreatedAt     int64                  `protobuf:"varint,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     int64                  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	AccountType   string                 `protobuf:"bytes,10,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
-	AvatarMediaId string                 `protobuf:"bytes,11,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
-	Email         string                 `protobuf:"bytes,12,opt,name=email,proto3" json:"email,omitempty"`
-	AvatarUrl     string                 `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值；账号标识是 email。
+	//
+	// Deprecated: Marked as deprecated in proto/user/v1/user.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	DisplayName   string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name          string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Gender        string `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate     string `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region        string `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
+	CreatedAt     int64  `protobuf:"varint,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     int64  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	AccountType   string `protobuf:"bytes,10,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
+	AvatarMediaId string `protobuf:"bytes,11,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	Email         string `protobuf:"bytes,12,opt,name=email,proto3" json:"email,omitempty"`
+	AvatarUrl     string `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -79,6 +82,7 @@ func (x *UserEntity) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/user/v1/user.proto.
 func (x *UserEntity) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -164,15 +168,18 @@ func (x *UserEntity) GetAvatarUrl() string {
 }
 
 type CreateUserRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Identifier  string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	DisplayName string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name        string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Gender      string                 `protobuf:"bytes,4,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate   string                 `protobuf:"bytes,5,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region      string                 `protobuf:"bytes,6,opt,name=region,proto3" json:"region,omitempty"`
-	AccountType string                 `protobuf:"bytes,7,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
-	Email       string                 `protobuf:"bytes,8,opt,name=email,proto3" json:"email,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: 不再读取；email 必填且唯一。
+	//
+	// Deprecated: Marked as deprecated in proto/user/v1/user.proto.
+	Identifier  string `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name        string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Gender      string `protobuf:"bytes,4,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate   string `protobuf:"bytes,5,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region      string `protobuf:"bytes,6,opt,name=region,proto3" json:"region,omitempty"`
+	AccountType string `protobuf:"bytes,7,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
+	Email       string `protobuf:"bytes,8,opt,name=email,proto3" json:"email,omitempty"`
 	// email_verified_at: RFC3339 时间戳(空串=未验证)。auth 注册校验邮箱后经此带入,
 	// 落 accounts.email_verified_at;不传则为 NULL(未验证)。
 	EmailVerifiedAt string `protobuf:"bytes,9,opt,name=email_verified_at,json=emailVerifiedAt,proto3" json:"email_verified_at,omitempty"`
@@ -210,6 +217,7 @@ func (*CreateUserRequest) Descriptor() ([]byte, []int) {
 	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{1}
 }
 
+// Deprecated: Marked as deprecated in proto/user/v1/user.proto.
 func (x *CreateUserRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -273,6 +281,51 @@ func (x *CreateUserRequest) GetEmailVerifiedAt() string {
 	return ""
 }
 
+type GetUserByEmailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserByEmailRequest) Reset() {
+	*x = GetUserByEmailRequest{}
+	mi := &file_proto_user_v1_user_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserByEmailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserByEmailRequest) ProtoMessage() {}
+
+func (x *GetUserByEmailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_v1_user_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserByEmailRequest.ProtoReflect.Descriptor instead.
+func (*GetUserByEmailRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetUserByEmailRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+// Deprecated: 见 GetUserByIdentifier RPC。
 type GetUserByIdentifierRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Identifier    string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
@@ -282,7 +335,7 @@ type GetUserByIdentifierRequest struct {
 
 func (x *GetUserByIdentifierRequest) Reset() {
 	*x = GetUserByIdentifierRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[2]
+	mi := &file_proto_user_v1_user_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -294,7 +347,7 @@ func (x *GetUserByIdentifierRequest) String() string {
 func (*GetUserByIdentifierRequest) ProtoMessage() {}
 
 func (x *GetUserByIdentifierRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[2]
+	mi := &file_proto_user_v1_user_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -307,7 +360,7 @@ func (x *GetUserByIdentifierRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserByIdentifierRequest.ProtoReflect.Descriptor instead.
 func (*GetUserByIdentifierRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{2}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetUserByIdentifierRequest) GetIdentifier() string {
@@ -317,6 +370,103 @@ func (x *GetUserByIdentifierRequest) GetIdentifier() string {
 	return ""
 }
 
+type ExistsByEmailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExistsByEmailRequest) Reset() {
+	*x = ExistsByEmailRequest{}
+	mi := &file_proto_user_v1_user_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExistsByEmailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExistsByEmailRequest) ProtoMessage() {}
+
+func (x *ExistsByEmailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_v1_user_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExistsByEmailRequest.ProtoReflect.Descriptor instead.
+func (*ExistsByEmailRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ExistsByEmailRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type ExistsByEmailResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Exists        bool                   `protobuf:"varint,2,opt,name=exists,proto3" json:"exists,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExistsByEmailResponse) Reset() {
+	*x = ExistsByEmailResponse{}
+	mi := &file_proto_user_v1_user_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExistsByEmailResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExistsByEmailResponse) ProtoMessage() {}
+
+func (x *ExistsByEmailResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_v1_user_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExistsByEmailResponse.ProtoReflect.Descriptor instead.
+func (*ExistsByEmailResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ExistsByEmailResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *ExistsByEmailResponse) GetExists() bool {
+	if x != nil {
+		return x.Exists
+	}
+	return false
+}
+
+// Deprecated: 见 ExistsByIdentifier RPC。
 type ExistsByIdentifierRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Identifier    string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
@@ -326,7 +476,7 @@ type ExistsByIdentifierRequest struct {
 
 func (x *ExistsByIdentifierRequest) Reset() {
 	*x = ExistsByIdentifierRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[3]
+	mi := &file_proto_user_v1_user_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -338,7 +488,7 @@ func (x *ExistsByIdentifierRequest) String() string {
 func (*ExistsByIdentifierRequest) ProtoMessage() {}
 
 func (x *ExistsByIdentifierRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[3]
+	mi := &file_proto_user_v1_user_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -351,7 +501,7 @@ func (x *ExistsByIdentifierRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExistsByIdentifierRequest.ProtoReflect.Descriptor instead.
 func (*ExistsByIdentifierRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{3}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ExistsByIdentifierRequest) GetIdentifier() string {
@@ -371,7 +521,7 @@ type ExistsByIdentifierResponse struct {
 
 func (x *ExistsByIdentifierResponse) Reset() {
 	*x = ExistsByIdentifierResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[4]
+	mi := &file_proto_user_v1_user_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -383,7 +533,7 @@ func (x *ExistsByIdentifierResponse) String() string {
 func (*ExistsByIdentifierResponse) ProtoMessage() {}
 
 func (x *ExistsByIdentifierResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[4]
+	mi := &file_proto_user_v1_user_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -396,7 +546,7 @@ func (x *ExistsByIdentifierResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExistsByIdentifierResponse.ProtoReflect.Descriptor instead.
 func (*ExistsByIdentifierResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{4}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ExistsByIdentifierResponse) GetIdentifier() string {
@@ -422,7 +572,7 @@ type GetUserByIDRequest struct {
 
 func (x *GetUserByIDRequest) Reset() {
 	*x = GetUserByIDRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[5]
+	mi := &file_proto_user_v1_user_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -434,7 +584,7 @@ func (x *GetUserByIDRequest) String() string {
 func (*GetUserByIDRequest) ProtoMessage() {}
 
 func (x *GetUserByIDRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[5]
+	mi := &file_proto_user_v1_user_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -447,7 +597,7 @@ func (x *GetUserByIDRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserByIDRequest.ProtoReflect.Descriptor instead.
 func (*GetUserByIDRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{5}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetUserByIDRequest) GetUserId() string {
@@ -466,7 +616,7 @@ type GetUsersByIDsRequest struct {
 
 func (x *GetUsersByIDsRequest) Reset() {
 	*x = GetUsersByIDsRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[6]
+	mi := &file_proto_user_v1_user_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -478,7 +628,7 @@ func (x *GetUsersByIDsRequest) String() string {
 func (*GetUsersByIDsRequest) ProtoMessage() {}
 
 func (x *GetUsersByIDsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[6]
+	mi := &file_proto_user_v1_user_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -491,7 +641,7 @@ func (x *GetUsersByIDsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersByIDsRequest.ProtoReflect.Descriptor instead.
 func (*GetUsersByIDsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{6}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetUsersByIDsRequest) GetUserIds() []string {
@@ -510,7 +660,7 @@ type GetUsersByIDsResponse struct {
 
 func (x *GetUsersByIDsResponse) Reset() {
 	*x = GetUsersByIDsResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[7]
+	mi := &file_proto_user_v1_user_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -522,7 +672,7 @@ func (x *GetUsersByIDsResponse) String() string {
 func (*GetUsersByIDsResponse) ProtoMessage() {}
 
 func (x *GetUsersByIDsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[7]
+	mi := &file_proto_user_v1_user_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -535,7 +685,7 @@ func (x *GetUsersByIDsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersByIDsResponse.ProtoReflect.Descriptor instead.
 func (*GetUsersByIDsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{7}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetUsersByIDsResponse) GetUsers() []*UserEntity {
@@ -555,7 +705,7 @@ type SearchAccountsRequest struct {
 
 func (x *SearchAccountsRequest) Reset() {
 	*x = SearchAccountsRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[8]
+	mi := &file_proto_user_v1_user_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -567,7 +717,7 @@ func (x *SearchAccountsRequest) String() string {
 func (*SearchAccountsRequest) ProtoMessage() {}
 
 func (x *SearchAccountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[8]
+	mi := &file_proto_user_v1_user_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -580,7 +730,7 @@ func (x *SearchAccountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchAccountsRequest.ProtoReflect.Descriptor instead.
 func (*SearchAccountsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{8}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SearchAccountsRequest) GetQuery() string {
@@ -606,7 +756,7 @@ type SearchAccountsResponse struct {
 
 func (x *SearchAccountsResponse) Reset() {
 	*x = SearchAccountsResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[9]
+	mi := &file_proto_user_v1_user_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -618,7 +768,7 @@ func (x *SearchAccountsResponse) String() string {
 func (*SearchAccountsResponse) ProtoMessage() {}
 
 func (x *SearchAccountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[9]
+	mi := &file_proto_user_v1_user_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -631,7 +781,7 @@ func (x *SearchAccountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchAccountsResponse.ProtoReflect.Descriptor instead.
 func (*SearchAccountsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{9}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SearchAccountsResponse) GetUsers() []*UserEntity {
@@ -649,7 +799,7 @@ type CountAccountsRequest struct {
 
 func (x *CountAccountsRequest) Reset() {
 	*x = CountAccountsRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[10]
+	mi := &file_proto_user_v1_user_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -661,7 +811,7 @@ func (x *CountAccountsRequest) String() string {
 func (*CountAccountsRequest) ProtoMessage() {}
 
 func (x *CountAccountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[10]
+	mi := &file_proto_user_v1_user_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -674,7 +824,7 @@ func (x *CountAccountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountAccountsRequest.ProtoReflect.Descriptor instead.
 func (*CountAccountsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{10}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{13}
 }
 
 type CountAccountsResponse struct {
@@ -686,7 +836,7 @@ type CountAccountsResponse struct {
 
 func (x *CountAccountsResponse) Reset() {
 	*x = CountAccountsResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[11]
+	mi := &file_proto_user_v1_user_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -698,7 +848,7 @@ func (x *CountAccountsResponse) String() string {
 func (*CountAccountsResponse) ProtoMessage() {}
 
 func (x *CountAccountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[11]
+	mi := &file_proto_user_v1_user_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -711,7 +861,7 @@ func (x *CountAccountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountAccountsResponse.ProtoReflect.Descriptor instead.
 func (*CountAccountsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{11}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CountAccountsResponse) GetCount() int64 {
@@ -735,7 +885,7 @@ type UpdateUserProfileRequest struct {
 
 func (x *UpdateUserProfileRequest) Reset() {
 	*x = UpdateUserProfileRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[12]
+	mi := &file_proto_user_v1_user_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -747,7 +897,7 @@ func (x *UpdateUserProfileRequest) String() string {
 func (*UpdateUserProfileRequest) ProtoMessage() {}
 
 func (x *UpdateUserProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[12]
+	mi := &file_proto_user_v1_user_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -760,7 +910,7 @@ func (x *UpdateUserProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdateUserProfileRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{12}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateUserProfileRequest) GetUserId() string {
@@ -818,7 +968,7 @@ type UpdateUserAvatarRequest struct {
 
 func (x *UpdateUserAvatarRequest) Reset() {
 	*x = UpdateUserAvatarRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[13]
+	mi := &file_proto_user_v1_user_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -830,7 +980,7 @@ func (x *UpdateUserAvatarRequest) String() string {
 func (*UpdateUserAvatarRequest) ProtoMessage() {}
 
 func (x *UpdateUserAvatarRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[13]
+	mi := &file_proto_user_v1_user_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -843,7 +993,7 @@ func (x *UpdateUserAvatarRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserAvatarRequest.ProtoReflect.Descriptor instead.
 func (*UpdateUserAvatarRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{13}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateUserAvatarRequest) GetUserId() string {
@@ -869,7 +1019,7 @@ type UserResponse struct {
 
 func (x *UserResponse) Reset() {
 	*x = UserResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[14]
+	mi := &file_proto_user_v1_user_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -881,7 +1031,7 @@ func (x *UserResponse) String() string {
 func (*UserResponse) ProtoMessage() {}
 
 func (x *UserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[14]
+	mi := &file_proto_user_v1_user_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -894,7 +1044,7 @@ func (x *UserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserResponse.ProtoReflect.Descriptor instead.
 func (*UserResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{14}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UserResponse) GetUser() *UserEntity {
@@ -905,16 +1055,21 @@ func (x *UserResponse) GetUser() *UserEntity {
 }
 
 type CreateTestAccountRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Identifier    string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: 不再读取；用 email 或 display_name。
+	//
+	// Deprecated: Marked as deprecated in proto/user/v1/user.proto.
+	Identifier  string `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// email 是唯一标识；为空时由 display_name 生成 "<name>@test.local"。
+	Email         string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateTestAccountRequest) Reset() {
 	*x = CreateTestAccountRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[15]
+	mi := &file_proto_user_v1_user_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -926,7 +1081,7 @@ func (x *CreateTestAccountRequest) String() string {
 func (*CreateTestAccountRequest) ProtoMessage() {}
 
 func (x *CreateTestAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[15]
+	mi := &file_proto_user_v1_user_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -939,9 +1094,10 @@ func (x *CreateTestAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTestAccountRequest.ProtoReflect.Descriptor instead.
 func (*CreateTestAccountRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{15}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{18}
 }
 
+// Deprecated: Marked as deprecated in proto/user/v1/user.proto.
 func (x *CreateTestAccountRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -956,6 +1112,13 @@ func (x *CreateTestAccountRequest) GetDisplayName() string {
 	return ""
 }
 
+func (x *CreateTestAccountRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
 type CreateTestAccountResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	User          *UserEntity            `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
@@ -966,7 +1129,7 @@ type CreateTestAccountResponse struct {
 
 func (x *CreateTestAccountResponse) Reset() {
 	*x = CreateTestAccountResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[16]
+	mi := &file_proto_user_v1_user_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -978,7 +1141,7 @@ func (x *CreateTestAccountResponse) String() string {
 func (*CreateTestAccountResponse) ProtoMessage() {}
 
 func (x *CreateTestAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[16]
+	mi := &file_proto_user_v1_user_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -991,7 +1154,7 @@ func (x *CreateTestAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTestAccountResponse.ProtoReflect.Descriptor instead.
 func (*CreateTestAccountResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{16}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CreateTestAccountResponse) GetUser() *UserEntity {
@@ -1012,12 +1175,12 @@ var File_proto_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/user/v1/user.proto\x12\auser.v1\"\x89\x03\n" +
+	"\x18proto/user/v1/user.proto\x12\auser.v1\"\x8d\x03\n" +
 	"\n" +
 	"UserEntity\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x16\n" +
@@ -1034,10 +1197,10 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\x0favatar_media_id\x18\v \x01(\tR\ravatarMediaId\x12\x14\n" +
 	"\x05email\x18\f \x01(\tR\x05email\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\r \x01(\tR\tavatarUrl\"\x9e\x02\n" +
-	"\x11CreateUserRequest\x12\x1e\n" +
+	"avatar_url\x18\r \x01(\tR\tavatarUrl\"\xa2\x02\n" +
+	"\x11CreateUserRequest\x12\"\n" +
 	"\n" +
-	"identifier\x18\x01 \x01(\tR\n" +
+	"identifier\x18\x01 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x16\n" +
@@ -1047,11 +1210,18 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\x06region\x18\x06 \x01(\tR\x06region\x12!\n" +
 	"\faccount_type\x18\a \x01(\tR\vaccountType\x12\x14\n" +
 	"\x05email\x18\b \x01(\tR\x05email\x12*\n" +
-	"\x11email_verified_at\x18\t \x01(\tR\x0femailVerifiedAt\"<\n" +
+	"\x11email_verified_at\x18\t \x01(\tR\x0femailVerifiedAt\"-\n" +
+	"\x15GetUserByEmailRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"<\n" +
 	"\x1aGetUserByIdentifierRequest\x12\x1e\n" +
 	"\n" +
 	"identifier\x18\x01 \x01(\tR\n" +
-	"identifier\";\n" +
+	"identifier\",\n" +
+	"\x14ExistsByEmailRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"E\n" +
+	"\x15ExistsByEmailResponse\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x16\n" +
+	"\x06exists\x18\x02 \x01(\bR\x06exists\";\n" +
 	"\x19ExistsByIdentifierRequest\x12\x1e\n" +
 	"\n" +
 	"identifier\x18\x01 \x01(\tR\n" +
@@ -1092,20 +1262,23 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12&\n" +
 	"\x0favatar_media_id\x18\x02 \x01(\tR\ravatarMediaId\"7\n" +
 	"\fUserResponse\x12'\n" +
-	"\x04user\x18\x01 \x01(\v2\x13.user.v1.UserEntityR\x04user\"]\n" +
-	"\x18CreateTestAccountRequest\x12\x1e\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.user.v1.UserEntityR\x04user\"w\n" +
+	"\x18CreateTestAccountRequest\x12\"\n" +
 	"\n" +
-	"identifier\x18\x01 \x01(\tR\n" +
+	"identifier\x18\x01 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12!\n" +
-	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"k\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x14\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\"k\n" +
 	"\x19CreateTestAccountResponse\x12'\n" +
 	"\x04user\x18\x01 \x01(\v2\x13.user.v1.UserEntityR\x04user\x12%\n" +
-	"\x0ealready_exists\x18\x02 \x01(\bR\ralreadyExists2\xa7\x06\n" +
+	"\x0ealready_exists\x18\x02 \x01(\bR\ralreadyExists2\xca\a\n" +
 	"\x04User\x12?\n" +
 	"\n" +
-	"CreateUser\x12\x1a.user.v1.CreateUserRequest\x1a\x15.user.v1.UserResponse\x12Q\n" +
-	"\x13GetUserByIdentifier\x12#.user.v1.GetUserByIdentifierRequest\x1a\x15.user.v1.UserResponse\x12]\n" +
-	"\x12ExistsByIdentifier\x12\".user.v1.ExistsByIdentifierRequest\x1a#.user.v1.ExistsByIdentifierResponse\x12A\n" +
+	"CreateUser\x12\x1a.user.v1.CreateUserRequest\x1a\x15.user.v1.UserResponse\x12G\n" +
+	"\x0eGetUserByEmail\x12\x1e.user.v1.GetUserByEmailRequest\x1a\x15.user.v1.UserResponse\x12N\n" +
+	"\rExistsByEmail\x12\x1d.user.v1.ExistsByEmailRequest\x1a\x1e.user.v1.ExistsByEmailResponse\x12V\n" +
+	"\x13GetUserByIdentifier\x12#.user.v1.GetUserByIdentifierRequest\x1a\x15.user.v1.UserResponse\"\x03\x88\x02\x01\x12b\n" +
+	"\x12ExistsByIdentifier\x12\".user.v1.ExistsByIdentifierRequest\x1a#.user.v1.ExistsByIdentifierResponse\"\x03\x88\x02\x01\x12A\n" +
 	"\vGetUserByID\x12\x1b.user.v1.GetUserByIDRequest\x1a\x15.user.v1.UserResponse\x12N\n" +
 	"\rGetUsersByIDs\x12\x1d.user.v1.GetUsersByIDsRequest\x1a\x1e.user.v1.GetUsersByIDsResponse\x12Q\n" +
 	"\x0eSearchAccounts\x12\x1e.user.v1.SearchAccountsRequest\x1a\x1f.user.v1.SearchAccountsResponse\x12N\n" +
@@ -1126,25 +1299,28 @@ func file_proto_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_v1_user_proto_rawDescData
 }
 
-var file_proto_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_proto_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_proto_user_v1_user_proto_goTypes = []any{
 	(*UserEntity)(nil),                 // 0: user.v1.UserEntity
 	(*CreateUserRequest)(nil),          // 1: user.v1.CreateUserRequest
-	(*GetUserByIdentifierRequest)(nil), // 2: user.v1.GetUserByIdentifierRequest
-	(*ExistsByIdentifierRequest)(nil),  // 3: user.v1.ExistsByIdentifierRequest
-	(*ExistsByIdentifierResponse)(nil), // 4: user.v1.ExistsByIdentifierResponse
-	(*GetUserByIDRequest)(nil),         // 5: user.v1.GetUserByIDRequest
-	(*GetUsersByIDsRequest)(nil),       // 6: user.v1.GetUsersByIDsRequest
-	(*GetUsersByIDsResponse)(nil),      // 7: user.v1.GetUsersByIDsResponse
-	(*SearchAccountsRequest)(nil),      // 8: user.v1.SearchAccountsRequest
-	(*SearchAccountsResponse)(nil),     // 9: user.v1.SearchAccountsResponse
-	(*CountAccountsRequest)(nil),       // 10: user.v1.CountAccountsRequest
-	(*CountAccountsResponse)(nil),      // 11: user.v1.CountAccountsResponse
-	(*UpdateUserProfileRequest)(nil),   // 12: user.v1.UpdateUserProfileRequest
-	(*UpdateUserAvatarRequest)(nil),    // 13: user.v1.UpdateUserAvatarRequest
-	(*UserResponse)(nil),               // 14: user.v1.UserResponse
-	(*CreateTestAccountRequest)(nil),   // 15: user.v1.CreateTestAccountRequest
-	(*CreateTestAccountResponse)(nil),  // 16: user.v1.CreateTestAccountResponse
+	(*GetUserByEmailRequest)(nil),      // 2: user.v1.GetUserByEmailRequest
+	(*GetUserByIdentifierRequest)(nil), // 3: user.v1.GetUserByIdentifierRequest
+	(*ExistsByEmailRequest)(nil),       // 4: user.v1.ExistsByEmailRequest
+	(*ExistsByEmailResponse)(nil),      // 5: user.v1.ExistsByEmailResponse
+	(*ExistsByIdentifierRequest)(nil),  // 6: user.v1.ExistsByIdentifierRequest
+	(*ExistsByIdentifierResponse)(nil), // 7: user.v1.ExistsByIdentifierResponse
+	(*GetUserByIDRequest)(nil),         // 8: user.v1.GetUserByIDRequest
+	(*GetUsersByIDsRequest)(nil),       // 9: user.v1.GetUsersByIDsRequest
+	(*GetUsersByIDsResponse)(nil),      // 10: user.v1.GetUsersByIDsResponse
+	(*SearchAccountsRequest)(nil),      // 11: user.v1.SearchAccountsRequest
+	(*SearchAccountsResponse)(nil),     // 12: user.v1.SearchAccountsResponse
+	(*CountAccountsRequest)(nil),       // 13: user.v1.CountAccountsRequest
+	(*CountAccountsResponse)(nil),      // 14: user.v1.CountAccountsResponse
+	(*UpdateUserProfileRequest)(nil),   // 15: user.v1.UpdateUserProfileRequest
+	(*UpdateUserAvatarRequest)(nil),    // 16: user.v1.UpdateUserAvatarRequest
+	(*UserResponse)(nil),               // 17: user.v1.UserResponse
+	(*CreateTestAccountRequest)(nil),   // 18: user.v1.CreateTestAccountRequest
+	(*CreateTestAccountResponse)(nil),  // 19: user.v1.CreateTestAccountResponse
 }
 var file_proto_user_v1_user_proto_depIdxs = []int32{
 	0,  // 0: user.v1.GetUsersByIDsResponse.users:type_name -> user.v1.UserEntity
@@ -1152,27 +1328,31 @@ var file_proto_user_v1_user_proto_depIdxs = []int32{
 	0,  // 2: user.v1.UserResponse.user:type_name -> user.v1.UserEntity
 	0,  // 3: user.v1.CreateTestAccountResponse.user:type_name -> user.v1.UserEntity
 	1,  // 4: user.v1.User.CreateUser:input_type -> user.v1.CreateUserRequest
-	2,  // 5: user.v1.User.GetUserByIdentifier:input_type -> user.v1.GetUserByIdentifierRequest
-	3,  // 6: user.v1.User.ExistsByIdentifier:input_type -> user.v1.ExistsByIdentifierRequest
-	5,  // 7: user.v1.User.GetUserByID:input_type -> user.v1.GetUserByIDRequest
-	6,  // 8: user.v1.User.GetUsersByIDs:input_type -> user.v1.GetUsersByIDsRequest
-	8,  // 9: user.v1.User.SearchAccounts:input_type -> user.v1.SearchAccountsRequest
-	10, // 10: user.v1.User.CountAccounts:input_type -> user.v1.CountAccountsRequest
-	12, // 11: user.v1.User.UpdateUserProfile:input_type -> user.v1.UpdateUserProfileRequest
-	13, // 12: user.v1.User.UpdateUserAvatar:input_type -> user.v1.UpdateUserAvatarRequest
-	15, // 13: user.v1.User.CreateTestAccount:input_type -> user.v1.CreateTestAccountRequest
-	14, // 14: user.v1.User.CreateUser:output_type -> user.v1.UserResponse
-	14, // 15: user.v1.User.GetUserByIdentifier:output_type -> user.v1.UserResponse
-	4,  // 16: user.v1.User.ExistsByIdentifier:output_type -> user.v1.ExistsByIdentifierResponse
-	14, // 17: user.v1.User.GetUserByID:output_type -> user.v1.UserResponse
-	7,  // 18: user.v1.User.GetUsersByIDs:output_type -> user.v1.GetUsersByIDsResponse
-	9,  // 19: user.v1.User.SearchAccounts:output_type -> user.v1.SearchAccountsResponse
-	11, // 20: user.v1.User.CountAccounts:output_type -> user.v1.CountAccountsResponse
-	14, // 21: user.v1.User.UpdateUserProfile:output_type -> user.v1.UserResponse
-	14, // 22: user.v1.User.UpdateUserAvatar:output_type -> user.v1.UserResponse
-	16, // 23: user.v1.User.CreateTestAccount:output_type -> user.v1.CreateTestAccountResponse
-	14, // [14:24] is the sub-list for method output_type
-	4,  // [4:14] is the sub-list for method input_type
+	2,  // 5: user.v1.User.GetUserByEmail:input_type -> user.v1.GetUserByEmailRequest
+	4,  // 6: user.v1.User.ExistsByEmail:input_type -> user.v1.ExistsByEmailRequest
+	3,  // 7: user.v1.User.GetUserByIdentifier:input_type -> user.v1.GetUserByIdentifierRequest
+	6,  // 8: user.v1.User.ExistsByIdentifier:input_type -> user.v1.ExistsByIdentifierRequest
+	8,  // 9: user.v1.User.GetUserByID:input_type -> user.v1.GetUserByIDRequest
+	9,  // 10: user.v1.User.GetUsersByIDs:input_type -> user.v1.GetUsersByIDsRequest
+	11, // 11: user.v1.User.SearchAccounts:input_type -> user.v1.SearchAccountsRequest
+	13, // 12: user.v1.User.CountAccounts:input_type -> user.v1.CountAccountsRequest
+	15, // 13: user.v1.User.UpdateUserProfile:input_type -> user.v1.UpdateUserProfileRequest
+	16, // 14: user.v1.User.UpdateUserAvatar:input_type -> user.v1.UpdateUserAvatarRequest
+	18, // 15: user.v1.User.CreateTestAccount:input_type -> user.v1.CreateTestAccountRequest
+	17, // 16: user.v1.User.CreateUser:output_type -> user.v1.UserResponse
+	17, // 17: user.v1.User.GetUserByEmail:output_type -> user.v1.UserResponse
+	5,  // 18: user.v1.User.ExistsByEmail:output_type -> user.v1.ExistsByEmailResponse
+	17, // 19: user.v1.User.GetUserByIdentifier:output_type -> user.v1.UserResponse
+	7,  // 20: user.v1.User.ExistsByIdentifier:output_type -> user.v1.ExistsByIdentifierResponse
+	17, // 21: user.v1.User.GetUserByID:output_type -> user.v1.UserResponse
+	10, // 22: user.v1.User.GetUsersByIDs:output_type -> user.v1.GetUsersByIDsResponse
+	12, // 23: user.v1.User.SearchAccounts:output_type -> user.v1.SearchAccountsResponse
+	14, // 24: user.v1.User.CountAccounts:output_type -> user.v1.CountAccountsResponse
+	17, // 25: user.v1.User.UpdateUserProfile:output_type -> user.v1.UserResponse
+	17, // 26: user.v1.User.UpdateUserAvatar:output_type -> user.v1.UserResponse
+	19, // 27: user.v1.User.CreateTestAccount:output_type -> user.v1.CreateTestAccountResponse
+	16, // [16:28] is the sub-list for method output_type
+	4,  // [4:16] is the sub-list for method input_type
 	4,  // [4:4] is the sub-list for extension type_name
 	4,  // [4:4] is the sub-list for extension extendee
 	0,  // [0:4] is the sub-list for field type_name
@@ -1183,14 +1363,14 @@ func file_proto_user_v1_user_proto_init() {
 	if File_proto_user_v1_user_proto != nil {
 		return
 	}
-	file_proto_user_v1_user_proto_msgTypes[12].OneofWrappers = []any{}
+	file_proto_user_v1_user_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_v1_user_proto_rawDesc), len(file_proto_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

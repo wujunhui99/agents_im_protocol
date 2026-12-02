@@ -22,18 +22,22 @@ const (
 )
 
 type RegisterRequest struct {
-	state                 protoimpl.MessageState `protogen:"open.v1"`
-	Identifier            string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password              string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
-	DisplayName           string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name                  string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Gender                string                 `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate             string                 `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region                string                 `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
-	Email                 string                 `protobuf:"bytes,8,opt,name=email,proto3" json:"email,omitempty"`
-	EmailVerificationCode string                 `protobuf:"bytes,9,opt,name=email_verification_code,json=emailVerificationCode,proto3" json:"email_verification_code,omitempty"`
-	Device                string                 `protobuf:"bytes,10,opt,name=device,proto3" json:"device,omitempty"`
-	LoginIp               string                 `protobuf:"bytes,11,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: identifier 不再是账号标识，email 是唯一登录/唯一标识。
+	// 字段号保留以维持 wire/源码兼容，服务端不再读取。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier            string `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password              string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	DisplayName           string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name                  string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Gender                string `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate             string `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region                string `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
+	Email                 string `protobuf:"bytes,8,opt,name=email,proto3" json:"email,omitempty"`
+	EmailVerificationCode string `protobuf:"bytes,9,opt,name=email_verification_code,json=emailVerificationCode,proto3" json:"email_verification_code,omitempty"`
+	Device                string `protobuf:"bytes,10,opt,name=device,proto3" json:"device,omitempty"`
+	LoginIp               string `protobuf:"bytes,11,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -68,6 +72,7 @@ func (*RegisterRequest) Descriptor() ([]byte, []int) {
 	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{0}
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *RegisterRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -146,11 +151,16 @@ func (x *RegisterRequest) GetLoginIp() string {
 }
 
 type LoginRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Identifier    string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
-	Device        string                 `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
-	LoginIp       string                 `protobuf:"bytes,4,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: 登录只接受 email。字段号保留，服务端不再读取。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier string `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password   string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	Device     string `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
+	LoginIp    string `protobuf:"bytes,4,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	// email 是唯一登录标识（服务端 trim + 小写归一化）。
+	Email         string `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -185,6 +195,7 @@ func (*LoginRequest) Descriptor() ([]byte, []int) {
 	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{1}
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *LoginRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -209,6 +220,13 @@ func (x *LoginRequest) GetDevice() string {
 func (x *LoginRequest) GetLoginIp() string {
 	if x != nil {
 		return x.LoginIp
+	}
+	return ""
+}
+
+func (x *LoginRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
 	}
 	return ""
 }
@@ -354,20 +372,23 @@ func (x *ValidateTokenRequest) GetToken() string {
 }
 
 type AuthResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Token         string                 `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
-	ExpiresAt     string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	Email         string                 `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name          string                 `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
-	Gender        string                 `protobuf:"bytes,8,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate     string                 `protobuf:"bytes,9,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region        string                 `protobuf:"bytes,10,opt,name=region,proto3" json:"region,omitempty"`
-	AccountType   string                 `protobuf:"bytes,11,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
-	AvatarMediaId string                 `protobuf:"bytes,12,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
-	AvatarUrl     string                 `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值；客户端应使用 email。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Token         string `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
+	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Email         string `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
+	DisplayName   string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name          string `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
+	Gender        string `protobuf:"bytes,8,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate     string `protobuf:"bytes,9,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region        string `protobuf:"bytes,10,opt,name=region,proto3" json:"region,omitempty"`
+	AccountType   string `protobuf:"bytes,11,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
+	AvatarMediaId string `protobuf:"bytes,12,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	AvatarUrl     string `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -409,6 +430,7 @@ func (x *AuthResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *AuthResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -494,11 +516,14 @@ func (x *AuthResponse) GetAvatarUrl() string {
 }
 
 type ValidateTokenResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Valid         bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,3,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	ExpiresAt     string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Valid  bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
+	UserId string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值；客户端应使用 email（token 内 claim 为 email）。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,3,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -547,6 +572,7 @@ func (x *ValidateTokenResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *ValidateTokenResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -562,10 +588,13 @@ func (x *ValidateTokenResponse) GetExpiresAt() string {
 }
 
 type EnsureTestCredentialRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password      string                 `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再读写；账户标识是 email。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password      string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -607,6 +636,7 @@ func (x *EnsureTestCredentialRequest) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureTestCredentialRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -622,10 +652,13 @@ func (x *EnsureTestCredentialRequest) GetPassword() string {
 }
 
 type EnsureTestCredentialResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Rotated       bool                   `protobuf:"varint,3,opt,name=rotated,proto3" json:"rotated,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Rotated       bool   `protobuf:"varint,3,opt,name=rotated,proto3" json:"rotated,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -667,6 +700,7 @@ func (x *EnsureTestCredentialResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureTestCredentialResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -682,10 +716,13 @@ func (x *EnsureTestCredentialResponse) GetRotated() bool {
 }
 
 type EnsureAdminCredentialRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password      string                 `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再读写；账户标识是 email。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password      string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -727,6 +764,7 @@ func (x *EnsureAdminCredentialRequest) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureAdminCredentialRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -742,10 +780,13 @@ func (x *EnsureAdminCredentialRequest) GetPassword() string {
 }
 
 type EnsureAdminCredentialResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Created       bool                   `protobuf:"varint,3,opt,name=created,proto3" json:"created,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Created       bool   `protobuf:"varint,3,opt,name=created,proto3" json:"created,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -787,6 +828,7 @@ func (x *EnsureAdminCredentialResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureAdminCredentialResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -805,10 +847,10 @@ var File_proto_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/auth/v1/auth.proto\x12\aauth.v1\"\xd4\x02\n" +
-	"\x0fRegisterRequest\x12\x1e\n" +
+	"\x18proto/auth/v1/auth.proto\x12\aauth.v1\"\xd8\x02\n" +
+	"\x0fRegisterRequest\x12\"\n" +
 	"\n" +
-	"identifier\x18\x01 \x01(\tR\n" +
+	"identifier\x18\x01 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x12\n" +
@@ -821,25 +863,26 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\x17email_verification_code\x18\t \x01(\tR\x15emailVerificationCode\x12\x16\n" +
 	"\x06device\x18\n" +
 	" \x01(\tR\x06device\x12\x19\n" +
-	"\blogin_ip\x18\v \x01(\tR\aloginIp\"}\n" +
-	"\fLoginRequest\x12\x1e\n" +
+	"\blogin_ip\x18\v \x01(\tR\aloginIp\"\x97\x01\n" +
+	"\fLoginRequest\x12\"\n" +
 	"\n" +
-	"identifier\x18\x01 \x01(\tR\n" +
+	"identifier\x18\x01 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x16\n" +
 	"\x06device\x18\x03 \x01(\tR\x06device\x12\x19\n" +
-	"\blogin_ip\x18\x04 \x01(\tR\aloginIp\"4\n" +
+	"\blogin_ip\x18\x04 \x01(\tR\aloginIp\x12\x14\n" +
+	"\x05email\x18\x05 \x01(\tR\x05email\"4\n" +
 	"\x1cRegistrationEmailCodeRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\"\\\n" +
 	"\x1dRegistrationEmailCodeResponse\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
 	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\",\n" +
 	"\x14ValidateTokenRequest\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\"\x82\x03\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"\x86\x03\n" +
 	"\fAuthResponse\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x14\n" +
 	"\x05token\x18\x03 \x01(\tR\x05token\x12\x1d\n" +
 	"\n" +
@@ -855,37 +898,37 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\faccount_type\x18\v \x01(\tR\vaccountType\x12&\n" +
 	"\x0favatar_media_id\x18\f \x01(\tR\ravatarMediaId\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\r \x01(\tR\tavatarUrl\"\x85\x01\n" +
+	"avatar_url\x18\r \x01(\tR\tavatarUrl\"\x89\x01\n" +
 	"\x15ValidateTokenResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x03 \x01(\tR\n" +
+	"identifier\x18\x03 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\tR\texpiresAt\"r\n" +
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\"v\n" +
 	"\x1bEnsureTestCredentialRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"q\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"u\n" +
 	"\x1cEnsureTestCredentialResponse\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x18\n" +
-	"\arotated\x18\x03 \x01(\bR\arotated\"s\n" +
+	"\arotated\x18\x03 \x01(\bR\arotated\"w\n" +
 	"\x1cEnsureAdminCredentialRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"r\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"v\n" +
 	"\x1dEnsureAdminCredentialResponse\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x18\n" +
 	"\acreated\x18\x03 \x01(\bR\acreated2\xd3\x04\n" +
 	"\x04Auth\x12m\n" +

@@ -22,20 +22,23 @@ const (
 )
 
 type FriendProfile struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	UserId             string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier         string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	DisplayName        string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name               string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Gender             string                 `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate          string                 `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region             string                 `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
-	AccountType        string                 `protobuf:"bytes,8,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
-	AvatarMediaId      string                 `protobuf:"bytes,9,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
-	AvatarUrl          string                 `protobuf:"bytes,10,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
-	AvatarUrlExpiresAt int64                  `protobuf:"varint,11,opt,name=avatar_url_expires_at,json=avatarUrlExpiresAt,proto3" json:"avatar_url_expires_at,omitempty"`
-	CreatedAt          string                 `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt          string                 `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值；展示用 display_name/name（不向好友泄露 email）。
+	//
+	// Deprecated: Marked as deprecated in proto/friends/v1/friends.proto.
+	Identifier         string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	DisplayName        string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name               string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Gender             string `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate          string `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region             string `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
+	AccountType        string `protobuf:"bytes,8,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
+	AvatarMediaId      string `protobuf:"bytes,9,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	AvatarUrl          string `protobuf:"bytes,10,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	AvatarUrlExpiresAt int64  `protobuf:"varint,11,opt,name=avatar_url_expires_at,json=avatarUrlExpiresAt,proto3" json:"avatar_url_expires_at,omitempty"`
+	CreatedAt          string `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt          string `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -77,6 +80,7 @@ func (x *FriendProfile) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/friends/v1/friends.proto.
 func (x *FriendProfile) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -946,11 +950,11 @@ var File_proto_friends_v1_friends_proto protoreflect.FileDescriptor
 const file_proto_friends_v1_friends_proto_rawDesc = "" +
 	"\n" +
 	"\x1eproto/friends/v1/friends.proto\x12\n" +
-	"friends.v1\"\xa9\x03\n" +
+	"friends.v1\"\xad\x03\n" +
 	"\rFriendProfile\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x16\n" +

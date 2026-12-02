@@ -10,23 +10,33 @@ option go_package = "github.com/wujunhui99/agents_im_protocol/user/v1;user";
 // Snowflake numeric strings without type prefixes.
 service User {
   rpc CreateUser(CreateUserRequest) returns (UserResponse);
-  rpc GetUserByIdentifier(GetUserByIdentifierRequest) returns (UserResponse);
-  rpc ExistsByIdentifier(ExistsByIdentifierRequest) returns (ExistsByIdentifierResponse);
+  // GetUserByEmail / ExistsByEmail 是账号查询的唯一入口：email 是唯一账号标识。
+  rpc GetUserByEmail(GetUserByEmailRequest) returns (UserResponse);
+  rpc ExistsByEmail(ExistsByEmailRequest) returns (ExistsByEmailResponse);
+  // Deprecated: identifier 已从账号模型移除。保留 RPC 仅为旧调用方给出明确的
+  // Unimplemented 失败，不提供 identifier 查询语义。
+  rpc GetUserByIdentifier(GetUserByIdentifierRequest) returns (UserResponse) {
+    option deprecated = true;
+  }
+  rpc ExistsByIdentifier(ExistsByIdentifierRequest) returns (ExistsByIdentifierResponse) {
+    option deprecated = true;
+  }
   rpc GetUserByID(GetUserByIDRequest) returns (UserResponse);
   // GetUsersByIDs 批量获取用户资料：一条 WHERE id IN (...) 取代 N 次 GetUserByID。
   // 不存在的 id 静默跳过（返回找到的子集，不报错），调用方按需比对缺失。
   rpc GetUsersByIDs(GetUsersByIDsRequest) returns (GetUsersByIDsResponse);
-  // SearchAccounts 按 query 模糊搜账号（account_id/identifier/display_name/name LIKE）；
+  // SearchAccounts 按 query 模糊搜账号（account_id/email_normalized/display_name/name LIKE）；
   // 管理后台跨域只读，经属主 user-rpc（gate #550：脱 internal/repository accountRepo）。
   rpc SearchAccounts(SearchAccountsRequest) returns (SearchAccountsResponse);
   // CountAccounts 统计账号总数（管理后台 dashboard 用）。
   rpc CountAccounts(CountAccountsRequest) returns (CountAccountsResponse);
   rpc UpdateUserProfile(UpdateUserProfileRequest) returns (UserResponse);
   rpc UpdateUserAvatar(UpdateUserAvatarRequest) returns (UserResponse);
-  // CreateTestAccount 创建管理后台用的测试账户（account_type=test，不绑定邮箱）。
+  // CreateTestAccount 创建管理后台用的测试账户（account_type=test）。
   // 只建 accounts+profiles；登录凭据由 auth 域负责（BFF 编排调用 auth-rpc）。
-  // 幂等：identifier 已存在且为 test 账户时返回该账户（already_exists=true），
-  // 已存在但非 test 账户时报 AlreadyExists。
+  // email 是唯一标识：已存在且为 test 账户时返回该账户（already_exists=true），
+  // 已存在但非 test 账户时报 AlreadyExists。email 为空时由 display_name 生成
+  // "<name>@test.local"。
   rpc CreateTestAccount(CreateTestAccountRequest) returns (CreateTestAccountResponse);
 }
 
@@ -34,7 +44,8 @@ service User {
 // the compatibility alias for internal account_id.
 message UserEntity {
   string user_id = 1;
-  string identifier = 2;
+  // Deprecated: 不再赋值；账号标识是 email。
+  string identifier = 2 [deprecated = true];
   string display_name = 3;
   string name = 4;
   string gender = 5;
@@ -49,7 +60,8 @@ message UserEntity {
 }
 
 message CreateUserRequest {
-  string identifier = 1;
+  // Deprecated: 不再读取；email 必填且唯一。
+  string identifier = 1 [deprecated = true];
   string display_name = 2;
   string name = 3;
   string gender = 4;
@@ -62,10 +74,25 @@ message CreateUserRequest {
   string email_verified_at = 9;
 }
 
+message GetUserByEmailRequest {
+  string email = 1;
+}
+
+// Deprecated: 见 GetUserByIdentifier RPC。
 message GetUserByIdentifierRequest {
   string identifier = 1;
 }
 
+message ExistsByEmailRequest {
+  string email = 1;
+}
+
+message ExistsByEmailResponse {
+  string email = 1;
+  bool exists = 2;
+}
+
+// Deprecated: 见 ExistsByIdentifier RPC。
 message ExistsByIdentifierRequest {
   string identifier = 1;
 }
@@ -124,8 +151,11 @@ message UserResponse {
 }
 
 message CreateTestAccountRequest {
-  string identifier = 1;
+  // Deprecated: 不再读取；用 email 或 display_name。
+  string identifier = 1 [deprecated = true];
   string display_name = 2;
+  // email 是唯一标识；为空时由 display_name 生成 "<name>@test.local"。
+  string email = 3;
 }
 
 message CreateTestAccountResponse {

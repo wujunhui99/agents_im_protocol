@@ -38,7 +38,8 @@ message GroupMember {
   string state = 4;
   string joined_at = 5;
   string left_at = 6;
-  string identifier = 7;
+  // Deprecated: 不再赋值；展示用 display_name/name。
+  string identifier = 7 [deprecated = true];
   string display_name = 8;
   string name = 9;
   string avatar_media_id = 10;

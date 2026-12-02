@@ -21,7 +21,8 @@ service Friends {
 
 message FriendProfile {
   string user_id = 1;
-  string identifier = 2;
+  // Deprecated: 不再赋值；展示用 display_name/name（不向好友泄露 email）。
+  string identifier = 2 [deprecated = true];
   string display_name = 3;
   string name = 4;
   string gender = 5;

@@ -20,7 +20,9 @@ service Auth {
 }
 
 message RegisterRequest {
-  string identifier = 1;
+  // Deprecated: identifier 不再是账号标识，email 是唯一登录/唯一标识。
+  // 字段号保留以维持 wire/源码兼容，服务端不再读取。
+  string identifier = 1 [deprecated = true];
   string password = 2;
   string display_name = 3;
   string name = 4;
@@ -34,10 +36,13 @@ message RegisterRequest {
 }
 
 message LoginRequest {
-  string identifier = 1;
+  // Deprecated: 登录只接受 email。字段号保留，服务端不再读取。
+  string identifier = 1 [deprecated = true];
   string password = 2;
   string device = 3;
   string login_ip = 4;
+  // email 是唯一登录标识（服务端 trim + 小写归一化）。
+  string email = 5;
 }
 
 message RegistrationEmailCodeRequest {
@@ -55,7 +60,8 @@ message ValidateTokenRequest {
 
 message AuthResponse {
   string user_id = 1;
-  string identifier = 2;
+  // Deprecated: 不再赋值；客户端应使用 email。
+  string identifier = 2 [deprecated = true];
   string token = 3;
   string expires_at = 4;
   string email = 5;
@@ -72,30 +78,35 @@ message AuthResponse {
 message ValidateTokenResponse {
   bool valid = 1;
   string user_id = 2;
-  string identifier = 3;
+  // Deprecated: 不再赋值；客户端应使用 email（token 内 claim 为 email）。
+  string identifier = 3 [deprecated = true];
   string expires_at = 4;
 }
 
 message EnsureTestCredentialRequest {
   string user_id = 1;
-  string identifier = 2;
+  // Deprecated: 不再读写；账户标识是 email。
+  string identifier = 2 [deprecated = true];
   string password = 3;
 }
 
 message EnsureTestCredentialResponse {
   string user_id = 1;
-  string identifier = 2;
+  // Deprecated: 不再赋值。
+  string identifier = 2 [deprecated = true];
   bool rotated = 3;
 }
 
 message EnsureAdminCredentialRequest {
   string user_id = 1;
-  string identifier = 2;
+  // Deprecated: 不再读写；账户标识是 email。
+  string identifier = 2 [deprecated = true];
   string password = 3;
 }
 
 message EnsureAdminCredentialResponse {
   string user_id = 1;
-  string identifier = 2;
+  // Deprecated: 不再赋值。
+  string identifier = 2 [deprecated = true];
   bool created = 3;
 }
