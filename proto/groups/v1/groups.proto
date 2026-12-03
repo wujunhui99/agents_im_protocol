@@ -29,6 +29,8 @@ message Group {
   string current_user_role = 8;
   string created_at = 9;
   string updated_at = 10;
+  // public_group_id 是对外标识（grp_<22 base62>）；group_id 仍是内部主键。
+  string public_group_id = 11;
 }
 
 message GroupMember {
@@ -44,6 +46,9 @@ message GroupMember {
   string name = 9;
   string avatar_media_id = 10;
   string avatar_url = 11;
+  // public_group_id / public_user_id: 对外 public_id 层（issue #704）。
+  string public_group_id = 12;
+  string public_user_id = 13;
 }
 
 message CreateGroupRequest {

@@ -57,6 +57,10 @@ message UserEntity {
   string avatar_media_id = 11;
   string email = 12;
   string avatar_url = 13;
+  // public_user_id 是对外的稳定标识（hum_<22 base62>）；user_id 仍是内部 account_id。
+  string public_user_id = 14;
+  // public_avatar_media_id 是 avatar_media_id 的对外 media_id（med_...）。
+  string public_avatar_media_id = 15;
 }
 
 message CreateUserRequest {

@@ -47,8 +47,16 @@ type Message struct {
 	MediaUrl string `protobuf:"bytes,18,opt,name=media_url,json=mediaUrl,proto3" json:"media_url,omitempty"`
 	// media_url_expires_at 是 media_url 的过期时间（unix 毫秒）。
 	MediaUrlExpiresAt int64 `protobuf:"varint,19,opt,name=media_url_expires_at,json=mediaUrlExpiresAt,proto3" json:"media_url_expires_at,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// public_* 是对外 public_id 层（issue #704）：API/WS 只暴露这些字段；
+	// server_msg_id/sender_id/... 保持内部 id，供服务间调用。
+	PublicServerMsgId        string `protobuf:"bytes,20,opt,name=public_server_msg_id,json=publicServerMsgId,proto3" json:"public_server_msg_id,omitempty"`
+	PublicSenderId           string `protobuf:"bytes,21,opt,name=public_sender_id,json=publicSenderId,proto3" json:"public_sender_id,omitempty"`
+	PublicReceiverId         string `protobuf:"bytes,22,opt,name=public_receiver_id,json=publicReceiverId,proto3" json:"public_receiver_id,omitempty"`
+	PublicGroupId            string `protobuf:"bytes,23,opt,name=public_group_id,json=publicGroupId,proto3" json:"public_group_id,omitempty"`
+	PublicAgentAccountId     string `protobuf:"bytes,24,opt,name=public_agent_account_id,json=publicAgentAccountId,proto3" json:"public_agent_account_id,omitempty"`
+	PublicTriggerServerMsgId string `protobuf:"bytes,25,opt,name=public_trigger_server_msg_id,json=publicTriggerServerMsgId,proto3" json:"public_trigger_server_msg_id,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *Message) Reset() {
@@ -212,6 +220,48 @@ func (x *Message) GetMediaUrlExpiresAt() int64 {
 		return x.MediaUrlExpiresAt
 	}
 	return 0
+}
+
+func (x *Message) GetPublicServerMsgId() string {
+	if x != nil {
+		return x.PublicServerMsgId
+	}
+	return ""
+}
+
+func (x *Message) GetPublicSenderId() string {
+	if x != nil {
+		return x.PublicSenderId
+	}
+	return ""
+}
+
+func (x *Message) GetPublicReceiverId() string {
+	if x != nil {
+		return x.PublicReceiverId
+	}
+	return ""
+}
+
+func (x *Message) GetPublicGroupId() string {
+	if x != nil {
+		return x.PublicGroupId
+	}
+	return ""
+}
+
+func (x *Message) GetPublicAgentAccountId() string {
+	if x != nil {
+		return x.PublicAgentAccountId
+	}
+	return ""
+}
+
+func (x *Message) GetPublicTriggerServerMsgId() string {
+	if x != nil {
+		return x.PublicTriggerServerMsgId
+	}
+	return ""
 }
 
 type ConversationSeqState struct {
@@ -2242,7 +2292,7 @@ var File_proto_msg_v1_msg_proto protoreflect.FileDescriptor
 
 const file_proto_msg_v1_msg_proto_rawDesc = "" +
 	"\n" +
-	"\x16proto/msg/v1/msg.proto\x12\x06msg.v1\"\xa7\x05\n" +
+	"\x16proto/msg/v1/msg.proto\x12\x06msg.v1\"\xcf\a\n" +
 	"\aMessage\x12\"\n" +
 	"\rserver_msg_id\x18\x01 \x01(\tR\vserverMsgId\x12\"\n" +
 	"\rclient_msg_id\x18\x02 \x01(\tR\vclientMsgId\x12'\n" +
@@ -2266,7 +2316,13 @@ const file_proto_msg_v1_msg_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x11 \x01(\x03R\tcreatedAt\x12\x1b\n" +
 	"\tmedia_url\x18\x12 \x01(\tR\bmediaUrl\x12/\n" +
-	"\x14media_url_expires_at\x18\x13 \x01(\x03R\x11mediaUrlExpiresAt\"\xf3\x01\n" +
+	"\x14media_url_expires_at\x18\x13 \x01(\x03R\x11mediaUrlExpiresAt\x12/\n" +
+	"\x14public_server_msg_id\x18\x14 \x01(\tR\x11publicServerMsgId\x12(\n" +
+	"\x10public_sender_id\x18\x15 \x01(\tR\x0epublicSenderId\x12,\n" +
+	"\x12public_receiver_id\x18\x16 \x01(\tR\x10publicReceiverId\x12&\n" +
+	"\x0fpublic_group_id\x18\x17 \x01(\tR\rpublicGroupId\x125\n" +
+	"\x17public_agent_account_id\x18\x18 \x01(\tR\x14publicAgentAccountId\x12>\n" +
+	"\x1cpublic_trigger_server_msg_id\x18\x19 \x01(\tR\x18publicTriggerServerMsgId\"\xf3\x01\n" +
 	"\x14ConversationSeqState\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x17\n" +
 	"\amax_seq\x18\x02 \x01(\x03R\x06maxSeq\x12 \n" +

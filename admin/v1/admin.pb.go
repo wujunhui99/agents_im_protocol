@@ -41,8 +41,11 @@ type AdminUser struct {
 	CreatedAt     string `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     string `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	Email         string `protobuf:"bytes,14,opt,name=email,proto3" json:"email,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// public_user_id / public_avatar_media_id: 对外 public_id 层（issue #704）。
+	PublicUserId        string `protobuf:"bytes,15,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	PublicAvatarMediaId string `protobuf:"bytes,16,opt,name=public_avatar_media_id,json=publicAvatarMediaId,proto3" json:"public_avatar_media_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *AdminUser) Reset() {
@@ -174,6 +177,20 @@ func (x *AdminUser) GetEmail() string {
 	return ""
 }
 
+func (x *AdminUser) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *AdminUser) GetPublicAvatarMediaId() string {
+	if x != nil {
+		return x.PublicAvatarMediaId
+	}
+	return ""
+}
+
 type AdminMessage struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	ServerMsgId           string                 `protobuf:"bytes,1,opt,name=server_msg_id,json=serverMsgId,proto3" json:"server_msg_id,omitempty"`
@@ -193,8 +210,15 @@ type AdminMessage struct {
 	AllowRecursiveTrigger bool                   `protobuf:"varint,15,opt,name=allow_recursive_trigger,json=allowRecursiveTrigger,proto3" json:"allow_recursive_trigger,omitempty"`
 	SendTime              int64                  `protobuf:"varint,16,opt,name=send_time,json=sendTime,proto3" json:"send_time,omitempty"`
 	CreatedAt             int64                  `protobuf:"varint,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// public_*: 对外 public_id 层（issue #704）。
+	PublicServerMsgId        string `protobuf:"bytes,18,opt,name=public_server_msg_id,json=publicServerMsgId,proto3" json:"public_server_msg_id,omitempty"`
+	PublicSenderId           string `protobuf:"bytes,19,opt,name=public_sender_id,json=publicSenderId,proto3" json:"public_sender_id,omitempty"`
+	PublicReceiverId         string `protobuf:"bytes,20,opt,name=public_receiver_id,json=publicReceiverId,proto3" json:"public_receiver_id,omitempty"`
+	PublicGroupId            string `protobuf:"bytes,21,opt,name=public_group_id,json=publicGroupId,proto3" json:"public_group_id,omitempty"`
+	PublicAgentAccountId     string `protobuf:"bytes,22,opt,name=public_agent_account_id,json=publicAgentAccountId,proto3" json:"public_agent_account_id,omitempty"`
+	PublicTriggerServerMsgId string `protobuf:"bytes,23,opt,name=public_trigger_server_msg_id,json=publicTriggerServerMsgId,proto3" json:"public_trigger_server_msg_id,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *AdminMessage) Reset() {
@@ -346,6 +370,48 @@ func (x *AdminMessage) GetCreatedAt() int64 {
 	return 0
 }
 
+func (x *AdminMessage) GetPublicServerMsgId() string {
+	if x != nil {
+		return x.PublicServerMsgId
+	}
+	return ""
+}
+
+func (x *AdminMessage) GetPublicSenderId() string {
+	if x != nil {
+		return x.PublicSenderId
+	}
+	return ""
+}
+
+func (x *AdminMessage) GetPublicReceiverId() string {
+	if x != nil {
+		return x.PublicReceiverId
+	}
+	return ""
+}
+
+func (x *AdminMessage) GetPublicGroupId() string {
+	if x != nil {
+		return x.PublicGroupId
+	}
+	return ""
+}
+
+func (x *AdminMessage) GetPublicAgentAccountId() string {
+	if x != nil {
+		return x.PublicAgentAccountId
+	}
+	return ""
+}
+
+func (x *AdminMessage) GetPublicTriggerServerMsgId() string {
+	if x != nil {
+		return x.PublicTriggerServerMsgId
+	}
+	return ""
+}
+
 type AdminConversation struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
@@ -431,16 +497,19 @@ func (x *AdminConversation) GetLastMessage() *AdminMessage {
 }
 
 type AdminFriend struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	FriendId      string                 `protobuf:"bytes,2,opt,name=friend_id,json=friendId,proto3" json:"friend_id,omitempty"`
-	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
-	IsFriend      bool                   `protobuf:"varint,4,opt,name=is_friend,json=isFriend,proto3" json:"is_friend,omitempty"`
-	Friend        *AdminUser             `protobuf:"bytes,5,opt,name=friend,proto3" json:"friend,omitempty"`
-	CreatedAt     string                 `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     string                 `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	UserId    string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	FriendId  string                 `protobuf:"bytes,2,opt,name=friend_id,json=friendId,proto3" json:"friend_id,omitempty"`
+	Status    string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	IsFriend  bool                   `protobuf:"varint,4,opt,name=is_friend,json=isFriend,proto3" json:"is_friend,omitempty"`
+	Friend    *AdminUser             `protobuf:"bytes,5,opt,name=friend,proto3" json:"friend,omitempty"`
+	CreatedAt string                 `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt string                 `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// public_user_id / public_friend_id: 对外 public_id 层（issue #704）。
+	PublicUserId   string `protobuf:"bytes,8,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	PublicFriendId string `protobuf:"bytes,9,opt,name=public_friend_id,json=publicFriendId,proto3" json:"public_friend_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *AdminFriend) Reset() {
@@ -518,6 +587,20 @@ func (x *AdminFriend) GetCreatedAt() string {
 func (x *AdminFriend) GetUpdatedAt() string {
 	if x != nil {
 		return x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *AdminFriend) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *AdminFriend) GetPublicFriendId() string {
+	if x != nil {
+		return x.PublicFriendId
 	}
 	return ""
 }
@@ -3107,7 +3190,7 @@ var File_proto_admin_v1_admin_proto protoreflect.FileDescriptor
 
 const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x1aproto/admin/v1/admin.proto\x12\badmin.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xab\x03\n" +
+	"\x1aproto/admin/v1/admin.proto\x12\badmin.v1\x1a\x1cgoogle/protobuf/struct.proto\"\x86\x04\n" +
 	"\tAdminUser\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
@@ -3130,7 +3213,9 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"created_at\x18\f \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\r \x01(\tR\tupdatedAt\x12\x14\n" +
-	"\x05email\x18\x0e \x01(\tR\x05email\"\xde\x04\n" +
+	"\x05email\x18\x0e \x01(\tR\x05email\x12$\n" +
+	"\x0epublic_user_id\x18\x0f \x01(\tR\fpublicUserId\x123\n" +
+	"\x16public_avatar_media_id\x18\x10 \x01(\tR\x13publicAvatarMediaId\"\x86\a\n" +
 	"\fAdminMessage\x12\"\n" +
 	"\rserver_msg_id\x18\x01 \x01(\tR\vserverMsgId\x12\"\n" +
 	"\rclient_msg_id\x18\x02 \x01(\tR\vclientMsgId\x12'\n" +
@@ -3152,7 +3237,13 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\x17allow_recursive_trigger\x18\x0f \x01(\bR\x15allowRecursiveTrigger\x12\x1b\n" +
 	"\tsend_time\x18\x10 \x01(\x03R\bsendTime\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x11 \x01(\x03R\tcreatedAt\"\xf7\x01\n" +
+	"created_at\x18\x11 \x01(\x03R\tcreatedAt\x12/\n" +
+	"\x14public_server_msg_id\x18\x12 \x01(\tR\x11publicServerMsgId\x12(\n" +
+	"\x10public_sender_id\x18\x13 \x01(\tR\x0epublicSenderId\x12,\n" +
+	"\x12public_receiver_id\x18\x14 \x01(\tR\x10publicReceiverId\x12&\n" +
+	"\x0fpublic_group_id\x18\x15 \x01(\tR\rpublicGroupId\x125\n" +
+	"\x17public_agent_account_id\x18\x16 \x01(\tR\x14publicAgentAccountId\x12>\n" +
+	"\x1cpublic_trigger_server_msg_id\x18\x17 \x01(\tR\x18publicTriggerServerMsgId\"\xf7\x01\n" +
 	"\x11AdminConversation\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x17\n" +
 	"\amax_seq\x18\x02 \x01(\x03R\x06maxSeq\x12 \n" +
@@ -3161,7 +3252,7 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\funread_count\x18\x04 \x01(\x03R\vunreadCount\x12 \n" +
 	"\fmax_seq_time\x18\x05 \x01(\x03R\n" +
 	"maxSeqTime\x129\n" +
-	"\flast_message\x18\x06 \x01(\v2\x16.admin.v1.AdminMessageR\vlastMessage\"\xe3\x01\n" +
+	"\flast_message\x18\x06 \x01(\v2\x16.admin.v1.AdminMessageR\vlastMessage\"\xb3\x02\n" +
 	"\vAdminFriend\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tfriend_id\x18\x02 \x01(\tR\bfriendId\x12\x16\n" +
@@ -3171,7 +3262,9 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x06 \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\tR\tupdatedAt\"\x98\x03\n" +
+	"updated_at\x18\a \x01(\tR\tupdatedAt\x12$\n" +
+	"\x0epublic_user_id\x18\b \x01(\tR\fpublicUserId\x12(\n" +
+	"\x10public_friend_id\x18\t \x01(\tR\x0epublicFriendId\"\x98\x03\n" +
 	"\rAdminFeedback\x12\x1f\n" +
 	"\vfeedback_id\x18\x01 \x01(\tR\n" +
 	"feedbackId\x12\x17\n" +

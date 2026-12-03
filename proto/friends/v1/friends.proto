@@ -34,6 +34,9 @@ message FriendProfile {
   int64 avatar_url_expires_at = 11;
   string created_at = 12;
   string updated_at = 13;
+  // public_user_id / public_avatar_media_id: 对外 public_id 层（issue #704）。
+  string public_user_id = 14;
+  string public_avatar_media_id = 15;
 }
 
 message Friendship {
@@ -44,6 +47,9 @@ message Friendship {
   string created_at = 5;
   string updated_at = 6;
   FriendProfile friend = 7;
+  // public_user_id / public_friend_id: 对外 public_id 层（issue #704）。
+  string public_user_id = 8;
+  string public_friend_id = 9;
 }
 
 message AddFriendRequest {

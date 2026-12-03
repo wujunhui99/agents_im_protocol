@@ -389,8 +389,11 @@ type AuthResponse struct {
 	AccountType   string `protobuf:"bytes,11,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
 	AvatarMediaId string `protobuf:"bytes,12,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
 	AvatarUrl     string `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// public_user_id / public_avatar_media_id: 对外 public_id 层（issue #704）。
+	PublicUserId        string `protobuf:"bytes,14,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	PublicAvatarMediaId string `protobuf:"bytes,15,opt,name=public_avatar_media_id,json=publicAvatarMediaId,proto3" json:"public_avatar_media_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *AuthResponse) Reset() {
@@ -515,6 +518,20 @@ func (x *AuthResponse) GetAvatarUrl() string {
 	return ""
 }
 
+func (x *AuthResponse) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *AuthResponse) GetPublicAvatarMediaId() string {
+	if x != nil {
+		return x.PublicAvatarMediaId
+	}
+	return ""
+}
+
 type ValidateTokenResponse struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Valid  bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
@@ -522,8 +539,10 @@ type ValidateTokenResponse struct {
 	// Deprecated: 不再赋值；客户端应使用 email（token 内 claim 为 email）。
 	//
 	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
-	Identifier    string `protobuf:"bytes,3,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Identifier string `protobuf:"bytes,3,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	ExpiresAt  string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// public_user_id: 对外 public_id（JWT sub 仍是内部 account_id）。
+	PublicUserId  string `protobuf:"bytes,5,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -583,6 +602,13 @@ func (x *ValidateTokenResponse) GetIdentifier() string {
 func (x *ValidateTokenResponse) GetExpiresAt() string {
 	if x != nil {
 		return x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *ValidateTokenResponse) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
 	}
 	return ""
 }
@@ -878,7 +904,7 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
 	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\",\n" +
 	"\x14ValidateTokenRequest\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\"\x86\x03\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"\xe1\x03\n" +
 	"\fAuthResponse\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
@@ -898,7 +924,9 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\faccount_type\x18\v \x01(\tR\vaccountType\x12&\n" +
 	"\x0favatar_media_id\x18\f \x01(\tR\ravatarMediaId\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\r \x01(\tR\tavatarUrl\"\x89\x01\n" +
+	"avatar_url\x18\r \x01(\tR\tavatarUrl\x12$\n" +
+	"\x0epublic_user_id\x18\x0e \x01(\tR\fpublicUserId\x123\n" +
+	"\x16public_avatar_media_id\x18\x0f \x01(\tR\x13publicAvatarMediaId\"\xaf\x01\n" +
 	"\x15ValidateTokenResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\"\n" +
@@ -906,7 +934,8 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"identifier\x18\x03 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\tR\texpiresAt\"v\n" +
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12$\n" +
+	"\x0epublic_user_id\x18\x05 \x01(\tR\fpublicUserId\"v\n" +
 	"\x1bEnsureTestCredentialRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +

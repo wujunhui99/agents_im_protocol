@@ -41,8 +41,12 @@ type UserEntity struct {
 	AvatarMediaId string `protobuf:"bytes,11,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
 	Email         string `protobuf:"bytes,12,opt,name=email,proto3" json:"email,omitempty"`
 	AvatarUrl     string `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// public_user_id 是对外的稳定标识（hum_<22 base62>）；user_id 仍是内部 account_id。
+	PublicUserId string `protobuf:"bytes,14,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	// public_avatar_media_id 是 avatar_media_id 的对外 media_id（med_...）。
+	PublicAvatarMediaId string `protobuf:"bytes,15,opt,name=public_avatar_media_id,json=publicAvatarMediaId,proto3" json:"public_avatar_media_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *UserEntity) Reset() {
@@ -163,6 +167,20 @@ func (x *UserEntity) GetEmail() string {
 func (x *UserEntity) GetAvatarUrl() string {
 	if x != nil {
 		return x.AvatarUrl
+	}
+	return ""
+}
+
+func (x *UserEntity) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *UserEntity) GetPublicAvatarMediaId() string {
+	if x != nil {
+		return x.PublicAvatarMediaId
 	}
 	return ""
 }
@@ -1175,7 +1193,7 @@ var File_proto_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/user/v1/user.proto\x12\auser.v1\"\x8d\x03\n" +
+	"\x18proto/user/v1/user.proto\x12\auser.v1\"\xe8\x03\n" +
 	"\n" +
 	"UserEntity\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
@@ -1197,7 +1215,9 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\x0favatar_media_id\x18\v \x01(\tR\ravatarMediaId\x12\x14\n" +
 	"\x05email\x18\f \x01(\tR\x05email\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\r \x01(\tR\tavatarUrl\"\xa2\x02\n" +
+	"avatar_url\x18\r \x01(\tR\tavatarUrl\x12$\n" +
+	"\x0epublic_user_id\x18\x0e \x01(\tR\fpublicUserId\x123\n" +
+	"\x16public_avatar_media_id\x18\x0f \x01(\tR\x13publicAvatarMediaId\"\xa2\x02\n" +
 	"\x11CreateUserRequest\x12\"\n" +
 	"\n" +
 	"identifier\x18\x01 \x01(\tB\x02\x18\x01R\n" +

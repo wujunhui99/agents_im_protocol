@@ -73,6 +73,9 @@ message AuthResponse {
   string account_type = 11;
   string avatar_media_id = 12;
   string avatar_url = 13;
+  // public_user_id / public_avatar_media_id: 对外 public_id 层（issue #704）。
+  string public_user_id = 14;
+  string public_avatar_media_id = 15;
 }
 
 message ValidateTokenResponse {
@@ -81,6 +84,8 @@ message ValidateTokenResponse {
   // Deprecated: 不再赋值；客户端应使用 email（token 内 claim 为 email）。
   string identifier = 3 [deprecated = true];
   string expires_at = 4;
+  // public_user_id: 对外 public_id（JWT sub 仍是内部 account_id）。
+  string public_user_id = 5;
 }
 
 message EnsureTestCredentialRequest {

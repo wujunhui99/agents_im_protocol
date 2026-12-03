@@ -33,8 +33,10 @@ type Group struct {
 	CurrentUserRole string                 `protobuf:"bytes,8,opt,name=current_user_role,json=currentUserRole,proto3" json:"current_user_role,omitempty"`
 	CreatedAt       string                 `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt       string                 `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// public_group_id 是对外标识（grp_<22 base62>）；group_id 仍是内部主键。
+	PublicGroupId string `protobuf:"bytes,11,opt,name=public_group_id,json=publicGroupId,proto3" json:"public_group_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Group) Reset() {
@@ -137,6 +139,13 @@ func (x *Group) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *Group) GetPublicGroupId() string {
+	if x != nil {
+		return x.PublicGroupId
+	}
+	return ""
+}
+
 type GroupMember struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	GroupId  string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
@@ -153,6 +162,9 @@ type GroupMember struct {
 	Name          string `protobuf:"bytes,9,opt,name=name,proto3" json:"name,omitempty"`
 	AvatarMediaId string `protobuf:"bytes,10,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
 	AvatarUrl     string `protobuf:"bytes,11,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	// public_group_id / public_user_id: 对外 public_id 层（issue #704）。
+	PublicGroupId string `protobuf:"bytes,12,opt,name=public_group_id,json=publicGroupId,proto3" json:"public_group_id,omitempty"`
+	PublicUserId  string `protobuf:"bytes,13,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -261,6 +273,20 @@ func (x *GroupMember) GetAvatarMediaId() string {
 func (x *GroupMember) GetAvatarUrl() string {
 	if x != nil {
 		return x.AvatarUrl
+	}
+	return ""
+}
+
+func (x *GroupMember) GetPublicGroupId() string {
+	if x != nil {
+		return x.PublicGroupId
+	}
+	return ""
+}
+
+func (x *GroupMember) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
 	}
 	return ""
 }
@@ -1073,7 +1099,7 @@ var File_proto_groups_v1_groups_proto protoreflect.FileDescriptor
 
 const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"\n" +
-	"\x1cproto/groups/v1/groups.proto\x12\tgroups.v1\"\xd5\x02\n" +
+	"\x1cproto/groups/v1/groups.proto\x12\tgroups.v1\"\xfd\x02\n" +
 	"\x05Group\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1088,7 +1114,8 @@ const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\tR\tupdatedAt\"\xc3\x02\n" +
+	" \x01(\tR\tupdatedAt\x12&\n" +
+	"\x0fpublic_group_id\x18\v \x01(\tR\rpublicGroupId\"\x91\x03\n" +
 	"\vGroupMember\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x12\n" +
@@ -1104,7 +1131,9 @@ const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"\x0favatar_media_id\x18\n" +
 	" \x01(\tR\ravatarMediaId\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\v \x01(\tR\tavatarUrl\"\x9a\x01\n" +
+	"avatar_url\x18\v \x01(\tR\tavatarUrl\x12&\n" +
+	"\x0fpublic_group_id\x18\f \x01(\tR\rpublicGroupId\x12$\n" +
+	"\x0epublic_user_id\x18\r \x01(\tR\fpublicUserId\"\x9a\x01\n" +
 	"\x12CreateGroupRequest\x12&\n" +
 	"\x0fcreator_user_id\x18\x01 \x01(\tR\rcreatorUserId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
