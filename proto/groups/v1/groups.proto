@@ -31,6 +31,10 @@ message Group {
   string updated_at = 10;
   // public_group_id 是对外标识（grp_<22 base62>）；group_id 仍是内部主键。
   string public_group_id = 11;
+  // org_id 非空表示组织群（归属该组织），空表示个人/独立群（issue #704）。
+  // 对外只暴露 public_org_id。
+  string org_id = 12;
+  string public_org_id = 13;
 }
 
 message GroupMember {
@@ -56,10 +60,14 @@ message CreateGroupRequest {
   string name = 2;
   string description = 3;
   repeated string member_user_ids = 4;
+  // org_id 可选：非空时创建组织群，要求 creator 是该组织的 active 成员。
+  string org_id = 5;
 }
 
 message ListGroupsRequest {
   string user_id = 1;
+  // org_id 可选过滤：非空时只返回该组织内的群；空表示全部（个人模式不受影响）。
+  string org_id = 2;
 }
 
 message GetGroupRequest {

@@ -35,6 +35,10 @@ type Group struct {
 	UpdatedAt       string                 `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// public_group_id 是对外标识（grp_<22 base62>）；group_id 仍是内部主键。
 	PublicGroupId string `protobuf:"bytes,11,opt,name=public_group_id,json=publicGroupId,proto3" json:"public_group_id,omitempty"`
+	// org_id 非空表示组织群（归属该组织），空表示个人/独立群（issue #704）。
+	// 对外只暴露 public_org_id。
+	OrgId         string `protobuf:"bytes,12,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	PublicOrgId   string `protobuf:"bytes,13,opt,name=public_org_id,json=publicOrgId,proto3" json:"public_org_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -142,6 +146,20 @@ func (x *Group) GetUpdatedAt() string {
 func (x *Group) GetPublicGroupId() string {
 	if x != nil {
 		return x.PublicGroupId
+	}
+	return ""
+}
+
+func (x *Group) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
+	}
+	return ""
+}
+
+func (x *Group) GetPublicOrgId() string {
+	if x != nil {
+		return x.PublicOrgId
 	}
 	return ""
 }
@@ -297,6 +315,8 @@ type CreateGroupRequest struct {
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	MemberUserIds []string               `protobuf:"bytes,4,rep,name=member_user_ids,json=memberUserIds,proto3" json:"member_user_ids,omitempty"`
+	// org_id 可选：非空时创建组织群，要求 creator 是该组织的 active 成员。
+	OrgId         string `protobuf:"bytes,5,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -359,9 +379,18 @@ func (x *CreateGroupRequest) GetMemberUserIds() []string {
 	return nil
 }
 
+func (x *CreateGroupRequest) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
+	}
+	return ""
+}
+
 type ListGroupsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// org_id 可选过滤：非空时只返回该组织内的群；空表示全部（个人模式不受影响）。
+	OrgId         string `protobuf:"bytes,2,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -399,6 +428,13 @@ func (*ListGroupsRequest) Descriptor() ([]byte, []int) {
 func (x *ListGroupsRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
+	}
+	return ""
+}
+
+func (x *ListGroupsRequest) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
 	}
 	return ""
 }
@@ -1099,7 +1135,7 @@ var File_proto_groups_v1_groups_proto protoreflect.FileDescriptor
 
 const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"\n" +
-	"\x1cproto/groups/v1/groups.proto\x12\tgroups.v1\"\xfd\x02\n" +
+	"\x1cproto/groups/v1/groups.proto\x12\tgroups.v1\"\xb8\x03\n" +
 	"\x05Group\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1115,7 +1151,9 @@ const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\n" +
 	" \x01(\tR\tupdatedAt\x12&\n" +
-	"\x0fpublic_group_id\x18\v \x01(\tR\rpublicGroupId\"\x91\x03\n" +
+	"\x0fpublic_group_id\x18\v \x01(\tR\rpublicGroupId\x12\x15\n" +
+	"\x06org_id\x18\f \x01(\tR\x05orgId\x12\"\n" +
+	"\rpublic_org_id\x18\r \x01(\tR\vpublicOrgId\"\x91\x03\n" +
 	"\vGroupMember\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x12\n" +
@@ -1133,14 +1171,16 @@ const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"\n" +
 	"avatar_url\x18\v \x01(\tR\tavatarUrl\x12&\n" +
 	"\x0fpublic_group_id\x18\f \x01(\tR\rpublicGroupId\x12$\n" +
-	"\x0epublic_user_id\x18\r \x01(\tR\fpublicUserId\"\x9a\x01\n" +
+	"\x0epublic_user_id\x18\r \x01(\tR\fpublicUserId\"\xb1\x01\n" +
 	"\x12CreateGroupRequest\x12&\n" +
 	"\x0fcreator_user_id\x18\x01 \x01(\tR\rcreatorUserId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12&\n" +
-	"\x0fmember_user_ids\x18\x04 \x03(\tR\rmemberUserIds\",\n" +
+	"\x0fmember_user_ids\x18\x04 \x03(\tR\rmemberUserIds\x12\x15\n" +
+	"\x06org_id\x18\x05 \x01(\tR\x05orgId\"C\n" +
 	"\x11ListGroupsRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"X\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x15\n" +
+	"\x06org_id\x18\x02 \x01(\tR\x05orgId\"X\n" +
 	"\x0fGetGroupRequest\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12*\n" +
 	"\x11requester_user_id\x18\x02 \x01(\tR\x0frequesterUserId\"\xb3\x01\n" +
