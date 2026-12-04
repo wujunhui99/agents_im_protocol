@@ -19,18 +19,21 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	User_CreateUser_FullMethodName          = "/user.v1.User/CreateUser"
-	User_GetUserByEmail_FullMethodName      = "/user.v1.User/GetUserByEmail"
-	User_ExistsByEmail_FullMethodName       = "/user.v1.User/ExistsByEmail"
-	User_GetUserByIdentifier_FullMethodName = "/user.v1.User/GetUserByIdentifier"
-	User_ExistsByIdentifier_FullMethodName  = "/user.v1.User/ExistsByIdentifier"
-	User_GetUserByID_FullMethodName         = "/user.v1.User/GetUserByID"
-	User_GetUsersByIDs_FullMethodName       = "/user.v1.User/GetUsersByIDs"
-	User_SearchAccounts_FullMethodName      = "/user.v1.User/SearchAccounts"
-	User_CountAccounts_FullMethodName       = "/user.v1.User/CountAccounts"
-	User_UpdateUserProfile_FullMethodName   = "/user.v1.User/UpdateUserProfile"
-	User_UpdateUserAvatar_FullMethodName    = "/user.v1.User/UpdateUserAvatar"
-	User_CreateTestAccount_FullMethodName   = "/user.v1.User/CreateTestAccount"
+	User_CreateUser_FullMethodName              = "/user.v1.User/CreateUser"
+	User_GetUserByEmail_FullMethodName          = "/user.v1.User/GetUserByEmail"
+	User_ExistsByEmail_FullMethodName           = "/user.v1.User/ExistsByEmail"
+	User_GetAccountByEmail_FullMethodName       = "/user.v1.User/GetAccountByEmail"
+	User_ExistsAccountByEmail_FullMethodName    = "/user.v1.User/ExistsAccountByEmail"
+	User_SetAccountEmailVerified_FullMethodName = "/user.v1.User/SetAccountEmailVerified"
+	User_GetUserByIdentifier_FullMethodName     = "/user.v1.User/GetUserByIdentifier"
+	User_ExistsByIdentifier_FullMethodName      = "/user.v1.User/ExistsByIdentifier"
+	User_GetUserByID_FullMethodName             = "/user.v1.User/GetUserByID"
+	User_GetUsersByIDs_FullMethodName           = "/user.v1.User/GetUsersByIDs"
+	User_SearchAccounts_FullMethodName          = "/user.v1.User/SearchAccounts"
+	User_CountAccounts_FullMethodName           = "/user.v1.User/CountAccounts"
+	User_UpdateUserProfile_FullMethodName       = "/user.v1.User/UpdateUserProfile"
+	User_UpdateUserAvatar_FullMethodName        = "/user.v1.User/UpdateUserAvatar"
+	User_CreateTestAccount_FullMethodName       = "/user.v1.User/CreateTestAccount"
 )
 
 // UserClient is the client API for User service.
@@ -43,9 +46,19 @@ const (
 // Snowflake numeric strings without type prefixes.
 type UserClient interface {
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*UserResponse, error)
-	// GetUserByEmail / ExistsByEmail 是账号查询的唯一入口：email 是唯一账号标识。
+	// Deprecated: Do not use.
+	// Deprecated: 账号查询必须带 account_type（同一邮箱可同时存在 human + agent）。
+	// 旧方法只保留一个发布周期，按 human 类型解释 email，避免破坏既有客户端。
 	GetUserByEmail(ctx context.Context, in *GetUserByEmailRequest, opts ...grpc.CallOption) (*UserResponse, error)
+	// Deprecated: Do not use.
 	ExistsByEmail(ctx context.Context, in *ExistsByEmailRequest, opts ...grpc.CallOption) (*ExistsByEmailResponse, error)
+	// GetAccountByEmail / ExistsAccountByEmail 是类型化账号查询入口：
+	// account_type 必填（human / agent），email 只在同一类型内唯一。
+	GetAccountByEmail(ctx context.Context, in *GetAccountByEmailRequest, opts ...grpc.CallOption) (*UserResponse, error)
+	ExistsAccountByEmail(ctx context.Context, in *ExistsAccountByEmailRequest, opts ...grpc.CallOption) (*ExistsAccountByEmailResponse, error)
+	// SetAccountEmailVerified 把 (account_type, email) 对应的账号标记为邮箱已验证。
+	// auth 域在消费验证码后调用；只更新未验证账号，幂等。
+	SetAccountEmailVerified(ctx context.Context, in *SetAccountEmailVerifiedRequest, opts ...grpc.CallOption) (*UserResponse, error)
 	// Deprecated: Do not use.
 	// Deprecated: identifier 已从账号模型移除。保留 RPC 仅为旧调用方给出明确的
 	// Unimplemented 失败，不提供 identifier 查询语义。
@@ -89,6 +102,7 @@ func (c *userClient) CreateUser(ctx context.Context, in *CreateUserRequest, opts
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *userClient) GetUserByEmail(ctx context.Context, in *GetUserByEmailRequest, opts ...grpc.CallOption) (*UserResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UserResponse)
@@ -99,10 +113,41 @@ func (c *userClient) GetUserByEmail(ctx context.Context, in *GetUserByEmailReque
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *userClient) ExistsByEmail(ctx context.Context, in *ExistsByEmailRequest, opts ...grpc.CallOption) (*ExistsByEmailResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ExistsByEmailResponse)
 	err := c.cc.Invoke(ctx, User_ExistsByEmail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userClient) GetAccountByEmail(ctx context.Context, in *GetAccountByEmailRequest, opts ...grpc.CallOption) (*UserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserResponse)
+	err := c.cc.Invoke(ctx, User_GetAccountByEmail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userClient) ExistsAccountByEmail(ctx context.Context, in *ExistsAccountByEmailRequest, opts ...grpc.CallOption) (*ExistsAccountByEmailResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExistsAccountByEmailResponse)
+	err := c.cc.Invoke(ctx, User_ExistsAccountByEmail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userClient) SetAccountEmailVerified(ctx context.Context, in *SetAccountEmailVerifiedRequest, opts ...grpc.CallOption) (*UserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserResponse)
+	err := c.cc.Invoke(ctx, User_SetAccountEmailVerified_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -211,9 +256,19 @@ func (c *userClient) CreateTestAccount(ctx context.Context, in *CreateTestAccoun
 // Snowflake numeric strings without type prefixes.
 type UserServer interface {
 	CreateUser(context.Context, *CreateUserRequest) (*UserResponse, error)
-	// GetUserByEmail / ExistsByEmail 是账号查询的唯一入口：email 是唯一账号标识。
+	// Deprecated: Do not use.
+	// Deprecated: 账号查询必须带 account_type（同一邮箱可同时存在 human + agent）。
+	// 旧方法只保留一个发布周期，按 human 类型解释 email，避免破坏既有客户端。
 	GetUserByEmail(context.Context, *GetUserByEmailRequest) (*UserResponse, error)
+	// Deprecated: Do not use.
 	ExistsByEmail(context.Context, *ExistsByEmailRequest) (*ExistsByEmailResponse, error)
+	// GetAccountByEmail / ExistsAccountByEmail 是类型化账号查询入口：
+	// account_type 必填（human / agent），email 只在同一类型内唯一。
+	GetAccountByEmail(context.Context, *GetAccountByEmailRequest) (*UserResponse, error)
+	ExistsAccountByEmail(context.Context, *ExistsAccountByEmailRequest) (*ExistsAccountByEmailResponse, error)
+	// SetAccountEmailVerified 把 (account_type, email) 对应的账号标记为邮箱已验证。
+	// auth 域在消费验证码后调用；只更新未验证账号，幂等。
+	SetAccountEmailVerified(context.Context, *SetAccountEmailVerifiedRequest) (*UserResponse, error)
 	// Deprecated: Do not use.
 	// Deprecated: identifier 已从账号模型移除。保留 RPC 仅为旧调用方给出明确的
 	// Unimplemented 失败，不提供 identifier 查询语义。
@@ -255,6 +310,15 @@ func (UnimplementedUserServer) GetUserByEmail(context.Context, *GetUserByEmailRe
 }
 func (UnimplementedUserServer) ExistsByEmail(context.Context, *ExistsByEmailRequest) (*ExistsByEmailResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExistsByEmail not implemented")
+}
+func (UnimplementedUserServer) GetAccountByEmail(context.Context, *GetAccountByEmailRequest) (*UserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAccountByEmail not implemented")
+}
+func (UnimplementedUserServer) ExistsAccountByEmail(context.Context, *ExistsAccountByEmailRequest) (*ExistsAccountByEmailResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExistsAccountByEmail not implemented")
+}
+func (UnimplementedUserServer) SetAccountEmailVerified(context.Context, *SetAccountEmailVerifiedRequest) (*UserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetAccountEmailVerified not implemented")
 }
 func (UnimplementedUserServer) GetUserByIdentifier(context.Context, *GetUserByIdentifierRequest) (*UserResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUserByIdentifier not implemented")
@@ -354,6 +418,60 @@ func _User_ExistsByEmail_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(UserServer).ExistsByEmail(ctx, req.(*ExistsByEmailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _User_GetAccountByEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAccountByEmailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).GetAccountByEmail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_GetAccountByEmail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).GetAccountByEmail(ctx, req.(*GetAccountByEmailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _User_ExistsAccountByEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExistsAccountByEmailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).ExistsAccountByEmail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_ExistsAccountByEmail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).ExistsAccountByEmail(ctx, req.(*ExistsAccountByEmailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _User_SetAccountEmailVerified_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetAccountEmailVerifiedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).SetAccountEmailVerified(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_SetAccountEmailVerified_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).SetAccountEmailVerified(ctx, req.(*SetAccountEmailVerifiedRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -538,6 +656,18 @@ var User_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ExistsByEmail",
 			Handler:    _User_ExistsByEmail_Handler,
+		},
+		{
+			MethodName: "GetAccountByEmail",
+			Handler:    _User_GetAccountByEmail_Handler,
+		},
+		{
+			MethodName: "ExistsAccountByEmail",
+			Handler:    _User_ExistsAccountByEmail_Handler,
+		},
+		{
+			MethodName: "SetAccountEmailVerified",
+			Handler:    _User_SetAccountEmailVerified_Handler,
 		},
 		{
 			MethodName: "GetUserByIdentifier",

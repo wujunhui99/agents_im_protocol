@@ -26,6 +26,14 @@ const (
 	Auth_ParseToken_FullMethodName                   = "/auth.v1.Auth/ParseToken"
 	Auth_EnsureTestCredential_FullMethodName         = "/auth.v1.Auth/EnsureTestCredential"
 	Auth_EnsureAdminCredential_FullMethodName        = "/auth.v1.Auth/EnsureAdminCredential"
+	Auth_RegisterAgent_FullMethodName                = "/auth.v1.Auth/RegisterAgent"
+	Auth_LoginAgent_FullMethodName                   = "/auth.v1.Auth/LoginAgent"
+	Auth_VerifyAgentEmail_FullMethodName             = "/auth.v1.Auth/VerifyAgentEmail"
+	Auth_ResendAgentVerification_FullMethodName      = "/auth.v1.Auth/ResendAgentVerification"
+	Auth_RequestAgentPasswordReset_FullMethodName    = "/auth.v1.Auth/RequestAgentPasswordReset"
+	Auth_ResetAgentPassword_FullMethodName           = "/auth.v1.Auth/ResetAgentPassword"
+	Auth_RotateAgentCredential_FullMethodName        = "/auth.v1.Auth/RotateAgentCredential"
+	Auth_RevokeAgentCredential_FullMethodName        = "/auth.v1.Auth/RevokeAgentCredential"
 )
 
 // AuthClient is the client API for Auth service.
@@ -44,6 +52,18 @@ type AuthClient interface {
 	// EnsureAdminCredential 为管理员账号补齐首次登录凭据。
 	// 仅允许 account_type=admin；已有凭据时不覆盖密码，保持 bootstrap 幂等。
 	EnsureAdminCredential(ctx context.Context, in *EnsureAdminCredentialRequest, opts ...grpc.CallOption) (*EnsureAdminCredentialResponse, error)
+	// ---- Agent 身份（P0，issue #704）----
+	// Agent 是独立账号（account_type=agent），没有人类 owner；同一邮箱可同时
+	// 存在 1 个人类 + 1 个 Agent。注册先建未验证账号并发送验证码，未验证不能登录。
+	RegisterAgent(ctx context.Context, in *RegisterAgentRequest, opts ...grpc.CallOption) (*RegisterAgentResponse, error)
+	LoginAgent(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*AuthResponse, error)
+	VerifyAgentEmail(ctx context.Context, in *VerifyAgentEmailRequest, opts ...grpc.CallOption) (*VerifyAgentEmailResponse, error)
+	ResendAgentVerification(ctx context.Context, in *ResendAgentVerificationRequest, opts ...grpc.CallOption) (*ResendAgentVerificationResponse, error)
+	RequestAgentPasswordReset(ctx context.Context, in *AgentPasswordResetRequest, opts ...grpc.CallOption) (*AgentPasswordResetResponse, error)
+	ResetAgentPassword(ctx context.Context, in *ResetAgentPasswordRequest, opts ...grpc.CallOption) (*ResetAgentPasswordResponse, error)
+	// Rotate/Revoke 是 Agent 凭证生命周期：actor 必须是被操作的 Agent 本身或 admin。
+	RotateAgentCredential(ctx context.Context, in *RotateAgentCredentialRequest, opts ...grpc.CallOption) (*RotateAgentCredentialResponse, error)
+	RevokeAgentCredential(ctx context.Context, in *RevokeAgentCredentialRequest, opts ...grpc.CallOption) (*RevokeAgentCredentialResponse, error)
 }
 
 type authClient struct {
@@ -124,6 +144,86 @@ func (c *authClient) EnsureAdminCredential(ctx context.Context, in *EnsureAdminC
 	return out, nil
 }
 
+func (c *authClient) RegisterAgent(ctx context.Context, in *RegisterAgentRequest, opts ...grpc.CallOption) (*RegisterAgentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RegisterAgentResponse)
+	err := c.cc.Invoke(ctx, Auth_RegisterAgent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) LoginAgent(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*AuthResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthResponse)
+	err := c.cc.Invoke(ctx, Auth_LoginAgent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) VerifyAgentEmail(ctx context.Context, in *VerifyAgentEmailRequest, opts ...grpc.CallOption) (*VerifyAgentEmailResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VerifyAgentEmailResponse)
+	err := c.cc.Invoke(ctx, Auth_VerifyAgentEmail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) ResendAgentVerification(ctx context.Context, in *ResendAgentVerificationRequest, opts ...grpc.CallOption) (*ResendAgentVerificationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResendAgentVerificationResponse)
+	err := c.cc.Invoke(ctx, Auth_ResendAgentVerification_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) RequestAgentPasswordReset(ctx context.Context, in *AgentPasswordResetRequest, opts ...grpc.CallOption) (*AgentPasswordResetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AgentPasswordResetResponse)
+	err := c.cc.Invoke(ctx, Auth_RequestAgentPasswordReset_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) ResetAgentPassword(ctx context.Context, in *ResetAgentPasswordRequest, opts ...grpc.CallOption) (*ResetAgentPasswordResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResetAgentPasswordResponse)
+	err := c.cc.Invoke(ctx, Auth_ResetAgentPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) RotateAgentCredential(ctx context.Context, in *RotateAgentCredentialRequest, opts ...grpc.CallOption) (*RotateAgentCredentialResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RotateAgentCredentialResponse)
+	err := c.cc.Invoke(ctx, Auth_RotateAgentCredential_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) RevokeAgentCredential(ctx context.Context, in *RevokeAgentCredentialRequest, opts ...grpc.CallOption) (*RevokeAgentCredentialResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeAgentCredentialResponse)
+	err := c.cc.Invoke(ctx, Auth_RevokeAgentCredential_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServer is the server API for Auth service.
 // All implementations must embed UnimplementedAuthServer
 // for forward compatibility.
@@ -140,6 +240,18 @@ type AuthServer interface {
 	// EnsureAdminCredential 为管理员账号补齐首次登录凭据。
 	// 仅允许 account_type=admin；已有凭据时不覆盖密码，保持 bootstrap 幂等。
 	EnsureAdminCredential(context.Context, *EnsureAdminCredentialRequest) (*EnsureAdminCredentialResponse, error)
+	// ---- Agent 身份（P0，issue #704）----
+	// Agent 是独立账号（account_type=agent），没有人类 owner；同一邮箱可同时
+	// 存在 1 个人类 + 1 个 Agent。注册先建未验证账号并发送验证码，未验证不能登录。
+	RegisterAgent(context.Context, *RegisterAgentRequest) (*RegisterAgentResponse, error)
+	LoginAgent(context.Context, *LoginRequest) (*AuthResponse, error)
+	VerifyAgentEmail(context.Context, *VerifyAgentEmailRequest) (*VerifyAgentEmailResponse, error)
+	ResendAgentVerification(context.Context, *ResendAgentVerificationRequest) (*ResendAgentVerificationResponse, error)
+	RequestAgentPasswordReset(context.Context, *AgentPasswordResetRequest) (*AgentPasswordResetResponse, error)
+	ResetAgentPassword(context.Context, *ResetAgentPasswordRequest) (*ResetAgentPasswordResponse, error)
+	// Rotate/Revoke 是 Agent 凭证生命周期：actor 必须是被操作的 Agent 本身或 admin。
+	RotateAgentCredential(context.Context, *RotateAgentCredentialRequest) (*RotateAgentCredentialResponse, error)
+	RevokeAgentCredential(context.Context, *RevokeAgentCredentialRequest) (*RevokeAgentCredentialResponse, error)
 	mustEmbedUnimplementedAuthServer()
 }
 
@@ -170,6 +282,30 @@ func (UnimplementedAuthServer) EnsureTestCredential(context.Context, *EnsureTest
 }
 func (UnimplementedAuthServer) EnsureAdminCredential(context.Context, *EnsureAdminCredentialRequest) (*EnsureAdminCredentialResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method EnsureAdminCredential not implemented")
+}
+func (UnimplementedAuthServer) RegisterAgent(context.Context, *RegisterAgentRequest) (*RegisterAgentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RegisterAgent not implemented")
+}
+func (UnimplementedAuthServer) LoginAgent(context.Context, *LoginRequest) (*AuthResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LoginAgent not implemented")
+}
+func (UnimplementedAuthServer) VerifyAgentEmail(context.Context, *VerifyAgentEmailRequest) (*VerifyAgentEmailResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VerifyAgentEmail not implemented")
+}
+func (UnimplementedAuthServer) ResendAgentVerification(context.Context, *ResendAgentVerificationRequest) (*ResendAgentVerificationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResendAgentVerification not implemented")
+}
+func (UnimplementedAuthServer) RequestAgentPasswordReset(context.Context, *AgentPasswordResetRequest) (*AgentPasswordResetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RequestAgentPasswordReset not implemented")
+}
+func (UnimplementedAuthServer) ResetAgentPassword(context.Context, *ResetAgentPasswordRequest) (*ResetAgentPasswordResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetAgentPassword not implemented")
+}
+func (UnimplementedAuthServer) RotateAgentCredential(context.Context, *RotateAgentCredentialRequest) (*RotateAgentCredentialResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RotateAgentCredential not implemented")
+}
+func (UnimplementedAuthServer) RevokeAgentCredential(context.Context, *RevokeAgentCredentialRequest) (*RevokeAgentCredentialResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RevokeAgentCredential not implemented")
 }
 func (UnimplementedAuthServer) mustEmbedUnimplementedAuthServer() {}
 func (UnimplementedAuthServer) testEmbeddedByValue()              {}
@@ -318,6 +454,150 @@ func _Auth_EnsureAdminCredential_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Auth_RegisterAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegisterAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).RegisterAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_RegisterAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).RegisterAgent(ctx, req.(*RegisterAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_LoginAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).LoginAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_LoginAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).LoginAgent(ctx, req.(*LoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_VerifyAgentEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VerifyAgentEmailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).VerifyAgentEmail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_VerifyAgentEmail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).VerifyAgentEmail(ctx, req.(*VerifyAgentEmailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_ResendAgentVerification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResendAgentVerificationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).ResendAgentVerification(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_ResendAgentVerification_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).ResendAgentVerification(ctx, req.(*ResendAgentVerificationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_RequestAgentPasswordReset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentPasswordResetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).RequestAgentPasswordReset(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_RequestAgentPasswordReset_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).RequestAgentPasswordReset(ctx, req.(*AgentPasswordResetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_ResetAgentPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetAgentPasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).ResetAgentPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_ResetAgentPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).ResetAgentPassword(ctx, req.(*ResetAgentPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_RotateAgentCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RotateAgentCredentialRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).RotateAgentCredential(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_RotateAgentCredential_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).RotateAgentCredential(ctx, req.(*RotateAgentCredentialRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_RevokeAgentCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeAgentCredentialRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).RevokeAgentCredential(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_RevokeAgentCredential_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).RevokeAgentCredential(ctx, req.(*RevokeAgentCredentialRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Auth_ServiceDesc is the grpc.ServiceDesc for Auth service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -352,6 +632,38 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "EnsureAdminCredential",
 			Handler:    _Auth_EnsureAdminCredential_Handler,
+		},
+		{
+			MethodName: "RegisterAgent",
+			Handler:    _Auth_RegisterAgent_Handler,
+		},
+		{
+			MethodName: "LoginAgent",
+			Handler:    _Auth_LoginAgent_Handler,
+		},
+		{
+			MethodName: "VerifyAgentEmail",
+			Handler:    _Auth_VerifyAgentEmail_Handler,
+		},
+		{
+			MethodName: "ResendAgentVerification",
+			Handler:    _Auth_ResendAgentVerification_Handler,
+		},
+		{
+			MethodName: "RequestAgentPasswordReset",
+			Handler:    _Auth_RequestAgentPasswordReset_Handler,
+		},
+		{
+			MethodName: "ResetAgentPassword",
+			Handler:    _Auth_ResetAgentPassword_Handler,
+		},
+		{
+			MethodName: "RotateAgentCredential",
+			Handler:    _Auth_RotateAgentCredential_Handler,
+		},
+		{
+			MethodName: "RevokeAgentCredential",
+			Handler:    _Auth_RevokeAgentCredential_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

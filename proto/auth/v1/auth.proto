@@ -17,6 +17,19 @@ service Auth {
   // EnsureAdminCredential 为管理员账号补齐首次登录凭据。
   // 仅允许 account_type=admin；已有凭据时不覆盖密码，保持 bootstrap 幂等。
   rpc EnsureAdminCredential(EnsureAdminCredentialRequest) returns (EnsureAdminCredentialResponse);
+
+  // ---- Agent 身份（P0，issue #704）----
+  // Agent 是独立账号（account_type=agent），没有人类 owner；同一邮箱可同时
+  // 存在 1 个人类 + 1 个 Agent。注册先建未验证账号并发送验证码，未验证不能登录。
+  rpc RegisterAgent(RegisterAgentRequest) returns (RegisterAgentResponse);
+  rpc LoginAgent(LoginRequest) returns (AuthResponse);
+  rpc VerifyAgentEmail(VerifyAgentEmailRequest) returns (VerifyAgentEmailResponse);
+  rpc ResendAgentVerification(ResendAgentVerificationRequest) returns (ResendAgentVerificationResponse);
+  rpc RequestAgentPasswordReset(AgentPasswordResetRequest) returns (AgentPasswordResetResponse);
+  rpc ResetAgentPassword(ResetAgentPasswordRequest) returns (ResetAgentPasswordResponse);
+  // Rotate/Revoke 是 Agent 凭证生命周期：actor 必须是被操作的 Agent 本身或 admin。
+  rpc RotateAgentCredential(RotateAgentCredentialRequest) returns (RotateAgentCredentialResponse);
+  rpc RevokeAgentCredential(RevokeAgentCredentialRequest) returns (RevokeAgentCredentialResponse);
 }
 
 message RegisterRequest {
@@ -114,4 +127,104 @@ message EnsureAdminCredentialResponse {
   // Deprecated: 不再赋值。
   string identifier = 2 [deprecated = true];
   bool created = 3;
+}
+
+// ---- Agent identity (P0) ----
+
+message RegisterAgentRequest {
+  string email = 1;
+  string password = 2;
+  string display_name = 3;
+  string name = 4;
+  string description = 5;
+  repeated string capabilities = 6;
+  string model = 7;
+  map<string, string> metadata = 8;
+  string device = 9;
+  string login_ip = 10;
+  // scopes 为空时使用服务端默认 MCP scope 集合。
+  repeated string scopes = 11;
+}
+
+message RegisterAgentResponse {
+  // user_id/public_user_id 都是对外 agt_ 公开 id（不暴露内部 account_id）。
+  string user_id = 1;
+  string public_user_id = 2;
+  string email = 3;
+  string account_type = 4;
+  string client_id = 5;
+  // client_secret 只在这里返回一次；服务端只存 bcrypt 哈希。
+  string client_secret = 6;
+  string scopes = 7;
+  bool email_verified = 8;
+  int32 expire_minutes = 9;
+  string display_name = 10;
+}
+
+message VerifyAgentEmailRequest {
+  string email = 1;
+  string code = 2;
+}
+
+message VerifyAgentEmailResponse {
+  string user_id = 1;
+  string public_user_id = 2;
+  string email = 3;
+  bool email_verified = 4;
+}
+
+message ResendAgentVerificationRequest {
+  string email = 1;
+}
+
+message ResendAgentVerificationResponse {
+  // 无论邮箱是否存在都返回同样的形状，避免枚举账号。
+  string email = 1;
+  int32 expire_minutes = 2;
+}
+
+message AgentPasswordResetRequest {
+  string email = 1;
+}
+
+message AgentPasswordResetResponse {
+  string email = 1;
+  int32 expire_minutes = 2;
+}
+
+message ResetAgentPasswordRequest {
+  string email = 1;
+  string code = 2;
+  string password = 3;
+}
+
+message ResetAgentPasswordResponse {
+  bool reset = 1;
+}
+
+message RotateAgentCredentialRequest {
+  // actor_id 是调用者内部 account_id（网关从 JWT 注入）；为空时按 account_id 处理。
+  string actor_id = 1;
+  // account_id 可传内部 id 或 agt_ 公开 id；为空时使用 actor_id。
+  string account_id = 2;
+}
+
+message RotateAgentCredentialResponse {
+  string account_id = 1;
+  string public_user_id = 2;
+  string client_id = 3;
+  // 新 secret 只返回一次。
+  string client_secret = 4;
+  string scopes = 5;
+}
+
+message RevokeAgentCredentialRequest {
+  string actor_id = 1;
+  string account_id = 2;
+}
+
+message RevokeAgentCredentialResponse {
+  string account_id = 1;
+  string client_id = 2;
+  bool revoked = 3;
 }

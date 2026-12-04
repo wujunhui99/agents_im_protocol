@@ -10,9 +10,21 @@ option go_package = "github.com/wujunhui99/agents_im_protocol/user/v1;user";
 // Snowflake numeric strings without type prefixes.
 service User {
   rpc CreateUser(CreateUserRequest) returns (UserResponse);
-  // GetUserByEmail / ExistsByEmail 是账号查询的唯一入口：email 是唯一账号标识。
-  rpc GetUserByEmail(GetUserByEmailRequest) returns (UserResponse);
-  rpc ExistsByEmail(ExistsByEmailRequest) returns (ExistsByEmailResponse);
+  // Deprecated: 账号查询必须带 account_type（同一邮箱可同时存在 human + agent）。
+  // 旧方法只保留一个发布周期，按 human 类型解释 email，避免破坏既有客户端。
+  rpc GetUserByEmail(GetUserByEmailRequest) returns (UserResponse) {
+    option deprecated = true;
+  }
+  rpc ExistsByEmail(ExistsByEmailRequest) returns (ExistsByEmailResponse) {
+    option deprecated = true;
+  }
+  // GetAccountByEmail / ExistsAccountByEmail 是类型化账号查询入口：
+  // account_type 必填（human / agent），email 只在同一类型内唯一。
+  rpc GetAccountByEmail(GetAccountByEmailRequest) returns (UserResponse);
+  rpc ExistsAccountByEmail(ExistsAccountByEmailRequest) returns (ExistsAccountByEmailResponse);
+  // SetAccountEmailVerified 把 (account_type, email) 对应的账号标记为邮箱已验证。
+  // auth 域在消费验证码后调用；只更新未验证账号，幂等。
+  rpc SetAccountEmailVerified(SetAccountEmailVerifiedRequest) returns (UserResponse);
   // Deprecated: identifier 已从账号模型移除。保留 RPC 仅为旧调用方给出明确的
   // Unimplemented 失败，不提供 identifier 查询语义。
   rpc GetUserByIdentifier(GetUserByIdentifierRequest) returns (UserResponse) {
@@ -64,22 +76,52 @@ message UserEntity {
 }
 
 message CreateUserRequest {
-  // Deprecated: 不再读取；email 必填且唯一。
+  // Deprecated: 不再读取；email 必填且在 account_type 内唯一。
   string identifier = 1 [deprecated = true];
   string display_name = 2;
   string name = 3;
   string gender = 4;
   string birth_date = 5;
   string region = 6;
+  // account_type: human 类（user/admin/test）或 agent；空串按 user。
   string account_type = 7;
   string email = 8;
   // email_verified_at: RFC3339 时间戳(空串=未验证)。auth 注册校验邮箱后经此带入,
   // 落 accounts.email_verified_at;不传则为 NULL(未验证)。
   string email_verified_at = 9;
+  // Agent 专属资料：仅 account_type=agent 时写入 agent_profiles，人类账号忽略。
+  string description = 10;
+  repeated string capabilities = 11;
+  string model = 12;
+  map<string, string> metadata = 13;
 }
 
 message GetUserByEmailRequest {
   string email = 1;
+}
+
+message GetAccountByEmailRequest {
+  string email = 1;
+  // account_type 必填：human / agent。human 匹配 user/admin/test 三类。
+  string account_type = 2;
+}
+
+message ExistsAccountByEmailRequest {
+  string email = 1;
+  string account_type = 2;
+}
+
+message ExistsAccountByEmailResponse {
+  string email = 1;
+  bool exists = 2;
+  string account_type = 3;
+}
+
+message SetAccountEmailVerifiedRequest {
+  string email = 1;
+  string account_type = 2;
+  // verified_at: RFC3339；空串 = 服务端当前时间。
+  string verified_at = 3;
 }
 
 // Deprecated: 见 GetUserByIdentifier RPC。
