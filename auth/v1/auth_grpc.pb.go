@@ -22,6 +22,8 @@ const (
 	Auth_RequestRegistrationEmailCode_FullMethodName = "/auth.v1.Auth/RequestRegistrationEmailCode"
 	Auth_Register_FullMethodName                     = "/auth.v1.Auth/Register"
 	Auth_Login_FullMethodName                        = "/auth.v1.Auth/Login"
+	Auth_SendLoginEmailCode_FullMethodName           = "/auth.v1.Auth/SendLoginEmailCode"
+	Auth_LoginWithEmailCode_FullMethodName           = "/auth.v1.Auth/LoginWithEmailCode"
 	Auth_ValidateToken_FullMethodName                = "/auth.v1.Auth/ValidateToken"
 	Auth_ParseToken_FullMethodName                   = "/auth.v1.Auth/ParseToken"
 	Auth_EnsureTestCredential_FullMethodName         = "/auth.v1.Auth/EnsureTestCredential"
@@ -43,6 +45,11 @@ type AuthClient interface {
 	RequestRegistrationEmailCode(ctx context.Context, in *RegistrationEmailCodeRequest, opts ...grpc.CallOption) (*RegistrationEmailCodeResponse, error)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*AuthResponse, error)
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*AuthResponse, error)
+	// 邮箱验证码登录（免密码）。SendLoginEmailCode 只对已存在账号发送，
+	// 但无论账号是否存在都返回同一形状；LoginWithEmailCode 消费验证码并签发
+	// 与密码登录相同的 token/session。
+	SendLoginEmailCode(ctx context.Context, in *LoginEmailCodeRequest, opts ...grpc.CallOption) (*LoginEmailCodeResponse, error)
+	LoginWithEmailCode(ctx context.Context, in *LoginWithEmailCodeRequest, opts ...grpc.CallOption) (*AuthResponse, error)
 	ValidateToken(ctx context.Context, in *ValidateTokenRequest, opts ...grpc.CallOption) (*ValidateTokenResponse, error)
 	ParseToken(ctx context.Context, in *ValidateTokenRequest, opts ...grpc.CallOption) (*ValidateTokenResponse, error)
 	// EnsureTestCredential 为测试账户（account_type=test）创建/重置登录凭据。
@@ -98,6 +105,26 @@ func (c *authClient) Login(ctx context.Context, in *LoginRequest, opts ...grpc.C
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AuthResponse)
 	err := c.cc.Invoke(ctx, Auth_Login_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) SendLoginEmailCode(ctx context.Context, in *LoginEmailCodeRequest, opts ...grpc.CallOption) (*LoginEmailCodeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LoginEmailCodeResponse)
+	err := c.cc.Invoke(ctx, Auth_SendLoginEmailCode_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) LoginWithEmailCode(ctx context.Context, in *LoginWithEmailCodeRequest, opts ...grpc.CallOption) (*AuthResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthResponse)
+	err := c.cc.Invoke(ctx, Auth_LoginWithEmailCode_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -231,6 +258,11 @@ type AuthServer interface {
 	RequestRegistrationEmailCode(context.Context, *RegistrationEmailCodeRequest) (*RegistrationEmailCodeResponse, error)
 	Register(context.Context, *RegisterRequest) (*AuthResponse, error)
 	Login(context.Context, *LoginRequest) (*AuthResponse, error)
+	// 邮箱验证码登录（免密码）。SendLoginEmailCode 只对已存在账号发送，
+	// 但无论账号是否存在都返回同一形状；LoginWithEmailCode 消费验证码并签发
+	// 与密码登录相同的 token/session。
+	SendLoginEmailCode(context.Context, *LoginEmailCodeRequest) (*LoginEmailCodeResponse, error)
+	LoginWithEmailCode(context.Context, *LoginWithEmailCodeRequest) (*AuthResponse, error)
 	ValidateToken(context.Context, *ValidateTokenRequest) (*ValidateTokenResponse, error)
 	ParseToken(context.Context, *ValidateTokenRequest) (*ValidateTokenResponse, error)
 	// EnsureTestCredential 为测试账户（account_type=test）创建/重置登录凭据。
@@ -270,6 +302,12 @@ func (UnimplementedAuthServer) Register(context.Context, *RegisterRequest) (*Aut
 }
 func (UnimplementedAuthServer) Login(context.Context, *LoginRequest) (*AuthResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Login not implemented")
+}
+func (UnimplementedAuthServer) SendLoginEmailCode(context.Context, *LoginEmailCodeRequest) (*LoginEmailCodeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendLoginEmailCode not implemented")
+}
+func (UnimplementedAuthServer) LoginWithEmailCode(context.Context, *LoginWithEmailCodeRequest) (*AuthResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LoginWithEmailCode not implemented")
 }
 func (UnimplementedAuthServer) ValidateToken(context.Context, *ValidateTokenRequest) (*ValidateTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ValidateToken not implemented")
@@ -378,6 +416,42 @@ func _Auth_Login_Handler(srv interface{}, ctx context.Context, dec func(interfac
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AuthServer).Login(ctx, req.(*LoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_SendLoginEmailCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LoginEmailCodeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).SendLoginEmailCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_SendLoginEmailCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).SendLoginEmailCode(ctx, req.(*LoginEmailCodeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_LoginWithEmailCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LoginWithEmailCodeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).LoginWithEmailCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_LoginWithEmailCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).LoginWithEmailCode(ctx, req.(*LoginWithEmailCodeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -616,6 +690,14 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Login",
 			Handler:    _Auth_Login_Handler,
+		},
+		{
+			MethodName: "SendLoginEmailCode",
+			Handler:    _Auth_SendLoginEmailCode_Handler,
+		},
+		{
+			MethodName: "LoginWithEmailCode",
+			Handler:    _Auth_LoginWithEmailCode_Handler,
 		},
 		{
 			MethodName: "ValidateToken",

@@ -8,6 +8,11 @@ service Auth {
   rpc RequestRegistrationEmailCode(RegistrationEmailCodeRequest) returns (RegistrationEmailCodeResponse);
   rpc Register(RegisterRequest) returns (AuthResponse);
   rpc Login(LoginRequest) returns (AuthResponse);
+  // 邮箱验证码登录（免密码）。SendLoginEmailCode 只对已存在账号发送，
+  // 但无论账号是否存在都返回同一形状；LoginWithEmailCode 消费验证码并签发
+  // 与密码登录相同的 token/session。
+  rpc SendLoginEmailCode(LoginEmailCodeRequest) returns (LoginEmailCodeResponse);
+  rpc LoginWithEmailCode(LoginWithEmailCodeRequest) returns (AuthResponse);
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
   rpc ParseToken(ValidateTokenRequest) returns (ValidateTokenResponse);
   // EnsureTestCredential 为测试账户（account_type=test）创建/重置登录凭据。
@@ -65,6 +70,24 @@ message RegistrationEmailCodeRequest {
 message RegistrationEmailCodeResponse {
   string email = 1;
   int32 expire_minutes = 2;
+}
+
+// LoginEmailCodeRequest 请求发送登录验证码。
+message LoginEmailCodeRequest {
+  string email = 1;
+}
+
+// LoginEmailCodeResponse 对存在与不存在的邮箱返回同一形状，避免枚举账号。
+message LoginEmailCodeResponse {
+  string email = 1;
+  int32 expire_minutes = 2;
+}
+
+message LoginWithEmailCodeRequest {
+  string email = 1;
+  string code = 2;
+  string device = 3;
+  string login_ip = 4;
 }
 
 message ValidateTokenRequest {

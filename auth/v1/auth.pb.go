@@ -327,6 +327,172 @@ func (x *RegistrationEmailCodeResponse) GetExpireMinutes() int32 {
 	return 0
 }
 
+// LoginEmailCodeRequest 请求发送登录验证码。
+type LoginEmailCodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginEmailCodeRequest) Reset() {
+	*x = LoginEmailCodeRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginEmailCodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginEmailCodeRequest) ProtoMessage() {}
+
+func (x *LoginEmailCodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginEmailCodeRequest.ProtoReflect.Descriptor instead.
+func (*LoginEmailCodeRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *LoginEmailCodeRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+// LoginEmailCodeResponse 对存在与不存在的邮箱返回同一形状，避免枚举账号。
+type LoginEmailCodeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	ExpireMinutes int32                  `protobuf:"varint,2,opt,name=expire_minutes,json=expireMinutes,proto3" json:"expire_minutes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginEmailCodeResponse) Reset() {
+	*x = LoginEmailCodeResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginEmailCodeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginEmailCodeResponse) ProtoMessage() {}
+
+func (x *LoginEmailCodeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginEmailCodeResponse.ProtoReflect.Descriptor instead.
+func (*LoginEmailCodeResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *LoginEmailCodeResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *LoginEmailCodeResponse) GetExpireMinutes() int32 {
+	if x != nil {
+		return x.ExpireMinutes
+	}
+	return 0
+}
+
+type LoginWithEmailCodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Device        string                 `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
+	LoginIp       string                 `protobuf:"bytes,4,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginWithEmailCodeRequest) Reset() {
+	*x = LoginWithEmailCodeRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginWithEmailCodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginWithEmailCodeRequest) ProtoMessage() {}
+
+func (x *LoginWithEmailCodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginWithEmailCodeRequest.ProtoReflect.Descriptor instead.
+func (*LoginWithEmailCodeRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *LoginWithEmailCodeRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *LoginWithEmailCodeRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *LoginWithEmailCodeRequest) GetDevice() string {
+	if x != nil {
+		return x.Device
+	}
+	return ""
+}
+
+func (x *LoginWithEmailCodeRequest) GetLoginIp() string {
+	if x != nil {
+		return x.LoginIp
+	}
+	return ""
+}
+
 type ValidateTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
@@ -336,7 +502,7 @@ type ValidateTokenRequest struct {
 
 func (x *ValidateTokenRequest) Reset() {
 	*x = ValidateTokenRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -348,7 +514,7 @@ func (x *ValidateTokenRequest) String() string {
 func (*ValidateTokenRequest) ProtoMessage() {}
 
 func (x *ValidateTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -361,7 +527,7 @@ func (x *ValidateTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateTokenRequest.ProtoReflect.Descriptor instead.
 func (*ValidateTokenRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{4}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ValidateTokenRequest) GetToken() string {
@@ -398,7 +564,7 @@ type AuthResponse struct {
 
 func (x *AuthResponse) Reset() {
 	*x = AuthResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -410,7 +576,7 @@ func (x *AuthResponse) String() string {
 func (*AuthResponse) ProtoMessage() {}
 
 func (x *AuthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -423,7 +589,7 @@ func (x *AuthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthResponse.ProtoReflect.Descriptor instead.
 func (*AuthResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AuthResponse) GetUserId() string {
@@ -549,7 +715,7 @@ type ValidateTokenResponse struct {
 
 func (x *ValidateTokenResponse) Reset() {
 	*x = ValidateTokenResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -561,7 +727,7 @@ func (x *ValidateTokenResponse) String() string {
 func (*ValidateTokenResponse) ProtoMessage() {}
 
 func (x *ValidateTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -574,7 +740,7 @@ func (x *ValidateTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateTokenResponse.ProtoReflect.Descriptor instead.
 func (*ValidateTokenResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ValidateTokenResponse) GetValid() bool {
@@ -627,7 +793,7 @@ type EnsureTestCredentialRequest struct {
 
 func (x *EnsureTestCredentialRequest) Reset() {
 	*x = EnsureTestCredentialRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -639,7 +805,7 @@ func (x *EnsureTestCredentialRequest) String() string {
 func (*EnsureTestCredentialRequest) ProtoMessage() {}
 
 func (x *EnsureTestCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -652,7 +818,7 @@ func (x *EnsureTestCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureTestCredentialRequest.ProtoReflect.Descriptor instead.
 func (*EnsureTestCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{7}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *EnsureTestCredentialRequest) GetUserId() string {
@@ -691,7 +857,7 @@ type EnsureTestCredentialResponse struct {
 
 func (x *EnsureTestCredentialResponse) Reset() {
 	*x = EnsureTestCredentialResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -703,7 +869,7 @@ func (x *EnsureTestCredentialResponse) String() string {
 func (*EnsureTestCredentialResponse) ProtoMessage() {}
 
 func (x *EnsureTestCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +882,7 @@ func (x *EnsureTestCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureTestCredentialResponse.ProtoReflect.Descriptor instead.
 func (*EnsureTestCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{8}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *EnsureTestCredentialResponse) GetUserId() string {
@@ -755,7 +921,7 @@ type EnsureAdminCredentialRequest struct {
 
 func (x *EnsureAdminCredentialRequest) Reset() {
 	*x = EnsureAdminCredentialRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -767,7 +933,7 @@ func (x *EnsureAdminCredentialRequest) String() string {
 func (*EnsureAdminCredentialRequest) ProtoMessage() {}
 
 func (x *EnsureAdminCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -780,7 +946,7 @@ func (x *EnsureAdminCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureAdminCredentialRequest.ProtoReflect.Descriptor instead.
 func (*EnsureAdminCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{9}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *EnsureAdminCredentialRequest) GetUserId() string {
@@ -819,7 +985,7 @@ type EnsureAdminCredentialResponse struct {
 
 func (x *EnsureAdminCredentialResponse) Reset() {
 	*x = EnsureAdminCredentialResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -831,7 +997,7 @@ func (x *EnsureAdminCredentialResponse) String() string {
 func (*EnsureAdminCredentialResponse) ProtoMessage() {}
 
 func (x *EnsureAdminCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -844,7 +1010,7 @@ func (x *EnsureAdminCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureAdminCredentialResponse.ProtoReflect.Descriptor instead.
 func (*EnsureAdminCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{10}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *EnsureAdminCredentialResponse) GetUserId() string {
@@ -889,7 +1055,7 @@ type RegisterAgentRequest struct {
 
 func (x *RegisterAgentRequest) Reset() {
 	*x = RegisterAgentRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -901,7 +1067,7 @@ func (x *RegisterAgentRequest) String() string {
 func (*RegisterAgentRequest) ProtoMessage() {}
 
 func (x *RegisterAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -914,7 +1080,7 @@ func (x *RegisterAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterAgentRequest.ProtoReflect.Descriptor instead.
 func (*RegisterAgentRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{11}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RegisterAgentRequest) GetEmail() string {
@@ -1014,7 +1180,7 @@ type RegisterAgentResponse struct {
 
 func (x *RegisterAgentResponse) Reset() {
 	*x = RegisterAgentResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[12]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1026,7 +1192,7 @@ func (x *RegisterAgentResponse) String() string {
 func (*RegisterAgentResponse) ProtoMessage() {}
 
 func (x *RegisterAgentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[12]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1039,7 +1205,7 @@ func (x *RegisterAgentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterAgentResponse.ProtoReflect.Descriptor instead.
 func (*RegisterAgentResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{12}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RegisterAgentResponse) GetUserId() string {
@@ -1122,7 +1288,7 @@ type VerifyAgentEmailRequest struct {
 
 func (x *VerifyAgentEmailRequest) Reset() {
 	*x = VerifyAgentEmailRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[13]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1134,7 +1300,7 @@ func (x *VerifyAgentEmailRequest) String() string {
 func (*VerifyAgentEmailRequest) ProtoMessage() {}
 
 func (x *VerifyAgentEmailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[13]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1147,7 +1313,7 @@ func (x *VerifyAgentEmailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyAgentEmailRequest.ProtoReflect.Descriptor instead.
 func (*VerifyAgentEmailRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{13}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *VerifyAgentEmailRequest) GetEmail() string {
@@ -1176,7 +1342,7 @@ type VerifyAgentEmailResponse struct {
 
 func (x *VerifyAgentEmailResponse) Reset() {
 	*x = VerifyAgentEmailResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[14]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1188,7 +1354,7 @@ func (x *VerifyAgentEmailResponse) String() string {
 func (*VerifyAgentEmailResponse) ProtoMessage() {}
 
 func (x *VerifyAgentEmailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[14]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1201,7 +1367,7 @@ func (x *VerifyAgentEmailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyAgentEmailResponse.ProtoReflect.Descriptor instead.
 func (*VerifyAgentEmailResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{14}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *VerifyAgentEmailResponse) GetUserId() string {
@@ -1241,7 +1407,7 @@ type ResendAgentVerificationRequest struct {
 
 func (x *ResendAgentVerificationRequest) Reset() {
 	*x = ResendAgentVerificationRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[15]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1253,7 +1419,7 @@ func (x *ResendAgentVerificationRequest) String() string {
 func (*ResendAgentVerificationRequest) ProtoMessage() {}
 
 func (x *ResendAgentVerificationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[15]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1266,7 +1432,7 @@ func (x *ResendAgentVerificationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResendAgentVerificationRequest.ProtoReflect.Descriptor instead.
 func (*ResendAgentVerificationRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{15}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ResendAgentVerificationRequest) GetEmail() string {
@@ -1287,7 +1453,7 @@ type ResendAgentVerificationResponse struct {
 
 func (x *ResendAgentVerificationResponse) Reset() {
 	*x = ResendAgentVerificationResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[16]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1299,7 +1465,7 @@ func (x *ResendAgentVerificationResponse) String() string {
 func (*ResendAgentVerificationResponse) ProtoMessage() {}
 
 func (x *ResendAgentVerificationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[16]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1312,7 +1478,7 @@ func (x *ResendAgentVerificationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResendAgentVerificationResponse.ProtoReflect.Descriptor instead.
 func (*ResendAgentVerificationResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{16}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ResendAgentVerificationResponse) GetEmail() string {
@@ -1338,7 +1504,7 @@ type AgentPasswordResetRequest struct {
 
 func (x *AgentPasswordResetRequest) Reset() {
 	*x = AgentPasswordResetRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[17]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1350,7 +1516,7 @@ func (x *AgentPasswordResetRequest) String() string {
 func (*AgentPasswordResetRequest) ProtoMessage() {}
 
 func (x *AgentPasswordResetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[17]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1363,7 +1529,7 @@ func (x *AgentPasswordResetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentPasswordResetRequest.ProtoReflect.Descriptor instead.
 func (*AgentPasswordResetRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{17}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AgentPasswordResetRequest) GetEmail() string {
@@ -1383,7 +1549,7 @@ type AgentPasswordResetResponse struct {
 
 func (x *AgentPasswordResetResponse) Reset() {
 	*x = AgentPasswordResetResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[18]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1395,7 +1561,7 @@ func (x *AgentPasswordResetResponse) String() string {
 func (*AgentPasswordResetResponse) ProtoMessage() {}
 
 func (x *AgentPasswordResetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[18]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1408,7 +1574,7 @@ func (x *AgentPasswordResetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentPasswordResetResponse.ProtoReflect.Descriptor instead.
 func (*AgentPasswordResetResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{18}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AgentPasswordResetResponse) GetEmail() string {
@@ -1436,7 +1602,7 @@ type ResetAgentPasswordRequest struct {
 
 func (x *ResetAgentPasswordRequest) Reset() {
 	*x = ResetAgentPasswordRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[19]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1448,7 +1614,7 @@ func (x *ResetAgentPasswordRequest) String() string {
 func (*ResetAgentPasswordRequest) ProtoMessage() {}
 
 func (x *ResetAgentPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[19]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1461,7 +1627,7 @@ func (x *ResetAgentPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetAgentPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ResetAgentPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{19}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ResetAgentPasswordRequest) GetEmail() string {
@@ -1494,7 +1660,7 @@ type ResetAgentPasswordResponse struct {
 
 func (x *ResetAgentPasswordResponse) Reset() {
 	*x = ResetAgentPasswordResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[20]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1506,7 +1672,7 @@ func (x *ResetAgentPasswordResponse) String() string {
 func (*ResetAgentPasswordResponse) ProtoMessage() {}
 
 func (x *ResetAgentPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[20]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1519,7 +1685,7 @@ func (x *ResetAgentPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetAgentPasswordResponse.ProtoReflect.Descriptor instead.
 func (*ResetAgentPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{20}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ResetAgentPasswordResponse) GetReset_() bool {
@@ -1541,7 +1707,7 @@ type RotateAgentCredentialRequest struct {
 
 func (x *RotateAgentCredentialRequest) Reset() {
 	*x = RotateAgentCredentialRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[21]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1553,7 +1719,7 @@ func (x *RotateAgentCredentialRequest) String() string {
 func (*RotateAgentCredentialRequest) ProtoMessage() {}
 
 func (x *RotateAgentCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[21]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1566,7 +1732,7 @@ func (x *RotateAgentCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateAgentCredentialRequest.ProtoReflect.Descriptor instead.
 func (*RotateAgentCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{21}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RotateAgentCredentialRequest) GetActorId() string {
@@ -1597,7 +1763,7 @@ type RotateAgentCredentialResponse struct {
 
 func (x *RotateAgentCredentialResponse) Reset() {
 	*x = RotateAgentCredentialResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[22]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1609,7 +1775,7 @@ func (x *RotateAgentCredentialResponse) String() string {
 func (*RotateAgentCredentialResponse) ProtoMessage() {}
 
 func (x *RotateAgentCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[22]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1622,7 +1788,7 @@ func (x *RotateAgentCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateAgentCredentialResponse.ProtoReflect.Descriptor instead.
 func (*RotateAgentCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{22}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *RotateAgentCredentialResponse) GetAccountId() string {
@@ -1670,7 +1836,7 @@ type RevokeAgentCredentialRequest struct {
 
 func (x *RevokeAgentCredentialRequest) Reset() {
 	*x = RevokeAgentCredentialRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[23]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +1848,7 @@ func (x *RevokeAgentCredentialRequest) String() string {
 func (*RevokeAgentCredentialRequest) ProtoMessage() {}
 
 func (x *RevokeAgentCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[23]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1695,7 +1861,7 @@ func (x *RevokeAgentCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeAgentCredentialRequest.ProtoReflect.Descriptor instead.
 func (*RevokeAgentCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{23}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *RevokeAgentCredentialRequest) GetActorId() string {
@@ -1723,7 +1889,7 @@ type RevokeAgentCredentialResponse struct {
 
 func (x *RevokeAgentCredentialResponse) Reset() {
 	*x = RevokeAgentCredentialResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[24]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1735,7 +1901,7 @@ func (x *RevokeAgentCredentialResponse) String() string {
 func (*RevokeAgentCredentialResponse) ProtoMessage() {}
 
 func (x *RevokeAgentCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[24]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1748,7 +1914,7 @@ func (x *RevokeAgentCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeAgentCredentialResponse.ProtoReflect.Descriptor instead.
 func (*RevokeAgentCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{24}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *RevokeAgentCredentialResponse) GetAccountId() string {
@@ -1805,7 +1971,17 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\x05email\x18\x01 \x01(\tR\x05email\"\\\n" +
 	"\x1dRegistrationEmailCodeResponse\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
-	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\",\n" +
+	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\"-\n" +
+	"\x15LoginEmailCodeRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"U\n" +
+	"\x16LoginEmailCodeResponse\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
+	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\"x\n" +
+	"\x19LoginWithEmailCodeRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x16\n" +
+	"\x06device\x18\x03 \x01(\tR\x06device\x12\x19\n" +
+	"\blogin_ip\x18\x04 \x01(\tR\aloginIp\",\n" +
 	"\x14ValidateTokenRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\"\xe1\x03\n" +
 	"\fAuthResponse\x12\x17\n" +
@@ -1934,12 +2110,13 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1b\n" +
 	"\tclient_id\x18\x02 \x01(\tR\bclientId\x12\x18\n" +
-	"\arevoked\x18\x03 \x01(\bR\arevoked2\xbb\n" +
-	"\n" +
+	"\arevoked\x18\x03 \x01(\bR\arevoked2\xe3\v\n" +
 	"\x04Auth\x12m\n" +
 	"\x1cRequestRegistrationEmailCode\x12%.auth.v1.RegistrationEmailCodeRequest\x1a&.auth.v1.RegistrationEmailCodeResponse\x12;\n" +
 	"\bRegister\x12\x18.auth.v1.RegisterRequest\x1a\x15.auth.v1.AuthResponse\x125\n" +
-	"\x05Login\x12\x15.auth.v1.LoginRequest\x1a\x15.auth.v1.AuthResponse\x12N\n" +
+	"\x05Login\x12\x15.auth.v1.LoginRequest\x1a\x15.auth.v1.AuthResponse\x12U\n" +
+	"\x12SendLoginEmailCode\x12\x1e.auth.v1.LoginEmailCodeRequest\x1a\x1f.auth.v1.LoginEmailCodeResponse\x12O\n" +
+	"\x12LoginWithEmailCode\x12\".auth.v1.LoginWithEmailCodeRequest\x1a\x15.auth.v1.AuthResponse\x12N\n" +
 	"\rValidateToken\x12\x1d.auth.v1.ValidateTokenRequest\x1a\x1e.auth.v1.ValidateTokenResponse\x12K\n" +
 	"\n" +
 	"ParseToken\x12\x1d.auth.v1.ValidateTokenRequest\x1a\x1e.auth.v1.ValidateTokenResponse\x12c\n" +
@@ -1967,69 +2144,76 @@ func file_proto_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_proto_auth_v1_auth_proto_rawDescData
 }
 
-var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_proto_auth_v1_auth_proto_goTypes = []any{
 	(*RegisterRequest)(nil),                 // 0: auth.v1.RegisterRequest
 	(*LoginRequest)(nil),                    // 1: auth.v1.LoginRequest
 	(*RegistrationEmailCodeRequest)(nil),    // 2: auth.v1.RegistrationEmailCodeRequest
 	(*RegistrationEmailCodeResponse)(nil),   // 3: auth.v1.RegistrationEmailCodeResponse
-	(*ValidateTokenRequest)(nil),            // 4: auth.v1.ValidateTokenRequest
-	(*AuthResponse)(nil),                    // 5: auth.v1.AuthResponse
-	(*ValidateTokenResponse)(nil),           // 6: auth.v1.ValidateTokenResponse
-	(*EnsureTestCredentialRequest)(nil),     // 7: auth.v1.EnsureTestCredentialRequest
-	(*EnsureTestCredentialResponse)(nil),    // 8: auth.v1.EnsureTestCredentialResponse
-	(*EnsureAdminCredentialRequest)(nil),    // 9: auth.v1.EnsureAdminCredentialRequest
-	(*EnsureAdminCredentialResponse)(nil),   // 10: auth.v1.EnsureAdminCredentialResponse
-	(*RegisterAgentRequest)(nil),            // 11: auth.v1.RegisterAgentRequest
-	(*RegisterAgentResponse)(nil),           // 12: auth.v1.RegisterAgentResponse
-	(*VerifyAgentEmailRequest)(nil),         // 13: auth.v1.VerifyAgentEmailRequest
-	(*VerifyAgentEmailResponse)(nil),        // 14: auth.v1.VerifyAgentEmailResponse
-	(*ResendAgentVerificationRequest)(nil),  // 15: auth.v1.ResendAgentVerificationRequest
-	(*ResendAgentVerificationResponse)(nil), // 16: auth.v1.ResendAgentVerificationResponse
-	(*AgentPasswordResetRequest)(nil),       // 17: auth.v1.AgentPasswordResetRequest
-	(*AgentPasswordResetResponse)(nil),      // 18: auth.v1.AgentPasswordResetResponse
-	(*ResetAgentPasswordRequest)(nil),       // 19: auth.v1.ResetAgentPasswordRequest
-	(*ResetAgentPasswordResponse)(nil),      // 20: auth.v1.ResetAgentPasswordResponse
-	(*RotateAgentCredentialRequest)(nil),    // 21: auth.v1.RotateAgentCredentialRequest
-	(*RotateAgentCredentialResponse)(nil),   // 22: auth.v1.RotateAgentCredentialResponse
-	(*RevokeAgentCredentialRequest)(nil),    // 23: auth.v1.RevokeAgentCredentialRequest
-	(*RevokeAgentCredentialResponse)(nil),   // 24: auth.v1.RevokeAgentCredentialResponse
-	nil,                                     // 25: auth.v1.RegisterAgentRequest.MetadataEntry
+	(*LoginEmailCodeRequest)(nil),           // 4: auth.v1.LoginEmailCodeRequest
+	(*LoginEmailCodeResponse)(nil),          // 5: auth.v1.LoginEmailCodeResponse
+	(*LoginWithEmailCodeRequest)(nil),       // 6: auth.v1.LoginWithEmailCodeRequest
+	(*ValidateTokenRequest)(nil),            // 7: auth.v1.ValidateTokenRequest
+	(*AuthResponse)(nil),                    // 8: auth.v1.AuthResponse
+	(*ValidateTokenResponse)(nil),           // 9: auth.v1.ValidateTokenResponse
+	(*EnsureTestCredentialRequest)(nil),     // 10: auth.v1.EnsureTestCredentialRequest
+	(*EnsureTestCredentialResponse)(nil),    // 11: auth.v1.EnsureTestCredentialResponse
+	(*EnsureAdminCredentialRequest)(nil),    // 12: auth.v1.EnsureAdminCredentialRequest
+	(*EnsureAdminCredentialResponse)(nil),   // 13: auth.v1.EnsureAdminCredentialResponse
+	(*RegisterAgentRequest)(nil),            // 14: auth.v1.RegisterAgentRequest
+	(*RegisterAgentResponse)(nil),           // 15: auth.v1.RegisterAgentResponse
+	(*VerifyAgentEmailRequest)(nil),         // 16: auth.v1.VerifyAgentEmailRequest
+	(*VerifyAgentEmailResponse)(nil),        // 17: auth.v1.VerifyAgentEmailResponse
+	(*ResendAgentVerificationRequest)(nil),  // 18: auth.v1.ResendAgentVerificationRequest
+	(*ResendAgentVerificationResponse)(nil), // 19: auth.v1.ResendAgentVerificationResponse
+	(*AgentPasswordResetRequest)(nil),       // 20: auth.v1.AgentPasswordResetRequest
+	(*AgentPasswordResetResponse)(nil),      // 21: auth.v1.AgentPasswordResetResponse
+	(*ResetAgentPasswordRequest)(nil),       // 22: auth.v1.ResetAgentPasswordRequest
+	(*ResetAgentPasswordResponse)(nil),      // 23: auth.v1.ResetAgentPasswordResponse
+	(*RotateAgentCredentialRequest)(nil),    // 24: auth.v1.RotateAgentCredentialRequest
+	(*RotateAgentCredentialResponse)(nil),   // 25: auth.v1.RotateAgentCredentialResponse
+	(*RevokeAgentCredentialRequest)(nil),    // 26: auth.v1.RevokeAgentCredentialRequest
+	(*RevokeAgentCredentialResponse)(nil),   // 27: auth.v1.RevokeAgentCredentialResponse
+	nil,                                     // 28: auth.v1.RegisterAgentRequest.MetadataEntry
 }
 var file_proto_auth_v1_auth_proto_depIdxs = []int32{
-	25, // 0: auth.v1.RegisterAgentRequest.metadata:type_name -> auth.v1.RegisterAgentRequest.MetadataEntry
+	28, // 0: auth.v1.RegisterAgentRequest.metadata:type_name -> auth.v1.RegisterAgentRequest.MetadataEntry
 	2,  // 1: auth.v1.Auth.RequestRegistrationEmailCode:input_type -> auth.v1.RegistrationEmailCodeRequest
 	0,  // 2: auth.v1.Auth.Register:input_type -> auth.v1.RegisterRequest
 	1,  // 3: auth.v1.Auth.Login:input_type -> auth.v1.LoginRequest
-	4,  // 4: auth.v1.Auth.ValidateToken:input_type -> auth.v1.ValidateTokenRequest
-	4,  // 5: auth.v1.Auth.ParseToken:input_type -> auth.v1.ValidateTokenRequest
-	7,  // 6: auth.v1.Auth.EnsureTestCredential:input_type -> auth.v1.EnsureTestCredentialRequest
-	9,  // 7: auth.v1.Auth.EnsureAdminCredential:input_type -> auth.v1.EnsureAdminCredentialRequest
-	11, // 8: auth.v1.Auth.RegisterAgent:input_type -> auth.v1.RegisterAgentRequest
-	1,  // 9: auth.v1.Auth.LoginAgent:input_type -> auth.v1.LoginRequest
-	13, // 10: auth.v1.Auth.VerifyAgentEmail:input_type -> auth.v1.VerifyAgentEmailRequest
-	15, // 11: auth.v1.Auth.ResendAgentVerification:input_type -> auth.v1.ResendAgentVerificationRequest
-	17, // 12: auth.v1.Auth.RequestAgentPasswordReset:input_type -> auth.v1.AgentPasswordResetRequest
-	19, // 13: auth.v1.Auth.ResetAgentPassword:input_type -> auth.v1.ResetAgentPasswordRequest
-	21, // 14: auth.v1.Auth.RotateAgentCredential:input_type -> auth.v1.RotateAgentCredentialRequest
-	23, // 15: auth.v1.Auth.RevokeAgentCredential:input_type -> auth.v1.RevokeAgentCredentialRequest
-	3,  // 16: auth.v1.Auth.RequestRegistrationEmailCode:output_type -> auth.v1.RegistrationEmailCodeResponse
-	5,  // 17: auth.v1.Auth.Register:output_type -> auth.v1.AuthResponse
-	5,  // 18: auth.v1.Auth.Login:output_type -> auth.v1.AuthResponse
-	6,  // 19: auth.v1.Auth.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
-	6,  // 20: auth.v1.Auth.ParseToken:output_type -> auth.v1.ValidateTokenResponse
-	8,  // 21: auth.v1.Auth.EnsureTestCredential:output_type -> auth.v1.EnsureTestCredentialResponse
-	10, // 22: auth.v1.Auth.EnsureAdminCredential:output_type -> auth.v1.EnsureAdminCredentialResponse
-	12, // 23: auth.v1.Auth.RegisterAgent:output_type -> auth.v1.RegisterAgentResponse
-	5,  // 24: auth.v1.Auth.LoginAgent:output_type -> auth.v1.AuthResponse
-	14, // 25: auth.v1.Auth.VerifyAgentEmail:output_type -> auth.v1.VerifyAgentEmailResponse
-	16, // 26: auth.v1.Auth.ResendAgentVerification:output_type -> auth.v1.ResendAgentVerificationResponse
-	18, // 27: auth.v1.Auth.RequestAgentPasswordReset:output_type -> auth.v1.AgentPasswordResetResponse
-	20, // 28: auth.v1.Auth.ResetAgentPassword:output_type -> auth.v1.ResetAgentPasswordResponse
-	22, // 29: auth.v1.Auth.RotateAgentCredential:output_type -> auth.v1.RotateAgentCredentialResponse
-	24, // 30: auth.v1.Auth.RevokeAgentCredential:output_type -> auth.v1.RevokeAgentCredentialResponse
-	16, // [16:31] is the sub-list for method output_type
-	1,  // [1:16] is the sub-list for method input_type
+	4,  // 4: auth.v1.Auth.SendLoginEmailCode:input_type -> auth.v1.LoginEmailCodeRequest
+	6,  // 5: auth.v1.Auth.LoginWithEmailCode:input_type -> auth.v1.LoginWithEmailCodeRequest
+	7,  // 6: auth.v1.Auth.ValidateToken:input_type -> auth.v1.ValidateTokenRequest
+	7,  // 7: auth.v1.Auth.ParseToken:input_type -> auth.v1.ValidateTokenRequest
+	10, // 8: auth.v1.Auth.EnsureTestCredential:input_type -> auth.v1.EnsureTestCredentialRequest
+	12, // 9: auth.v1.Auth.EnsureAdminCredential:input_type -> auth.v1.EnsureAdminCredentialRequest
+	14, // 10: auth.v1.Auth.RegisterAgent:input_type -> auth.v1.RegisterAgentRequest
+	1,  // 11: auth.v1.Auth.LoginAgent:input_type -> auth.v1.LoginRequest
+	16, // 12: auth.v1.Auth.VerifyAgentEmail:input_type -> auth.v1.VerifyAgentEmailRequest
+	18, // 13: auth.v1.Auth.ResendAgentVerification:input_type -> auth.v1.ResendAgentVerificationRequest
+	20, // 14: auth.v1.Auth.RequestAgentPasswordReset:input_type -> auth.v1.AgentPasswordResetRequest
+	22, // 15: auth.v1.Auth.ResetAgentPassword:input_type -> auth.v1.ResetAgentPasswordRequest
+	24, // 16: auth.v1.Auth.RotateAgentCredential:input_type -> auth.v1.RotateAgentCredentialRequest
+	26, // 17: auth.v1.Auth.RevokeAgentCredential:input_type -> auth.v1.RevokeAgentCredentialRequest
+	3,  // 18: auth.v1.Auth.RequestRegistrationEmailCode:output_type -> auth.v1.RegistrationEmailCodeResponse
+	8,  // 19: auth.v1.Auth.Register:output_type -> auth.v1.AuthResponse
+	8,  // 20: auth.v1.Auth.Login:output_type -> auth.v1.AuthResponse
+	5,  // 21: auth.v1.Auth.SendLoginEmailCode:output_type -> auth.v1.LoginEmailCodeResponse
+	8,  // 22: auth.v1.Auth.LoginWithEmailCode:output_type -> auth.v1.AuthResponse
+	9,  // 23: auth.v1.Auth.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
+	9,  // 24: auth.v1.Auth.ParseToken:output_type -> auth.v1.ValidateTokenResponse
+	11, // 25: auth.v1.Auth.EnsureTestCredential:output_type -> auth.v1.EnsureTestCredentialResponse
+	13, // 26: auth.v1.Auth.EnsureAdminCredential:output_type -> auth.v1.EnsureAdminCredentialResponse
+	15, // 27: auth.v1.Auth.RegisterAgent:output_type -> auth.v1.RegisterAgentResponse
+	8,  // 28: auth.v1.Auth.LoginAgent:output_type -> auth.v1.AuthResponse
+	17, // 29: auth.v1.Auth.VerifyAgentEmail:output_type -> auth.v1.VerifyAgentEmailResponse
+	19, // 30: auth.v1.Auth.ResendAgentVerification:output_type -> auth.v1.ResendAgentVerificationResponse
+	21, // 31: auth.v1.Auth.RequestAgentPasswordReset:output_type -> auth.v1.AgentPasswordResetResponse
+	23, // 32: auth.v1.Auth.ResetAgentPassword:output_type -> auth.v1.ResetAgentPasswordResponse
+	25, // 33: auth.v1.Auth.RotateAgentCredential:output_type -> auth.v1.RotateAgentCredentialResponse
+	27, // 34: auth.v1.Auth.RevokeAgentCredential:output_type -> auth.v1.RevokeAgentCredentialResponse
+	18, // [18:35] is the sub-list for method output_type
+	1,  // [1:18] is the sub-list for method input_type
 	1,  // [1:1] is the sub-list for extension type_name
 	1,  // [1:1] is the sub-list for extension extendee
 	0,  // [0:1] is the sub-list for field type_name
@@ -2046,7 +2230,7 @@ func file_proto_auth_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_auth_v1_auth_proto_rawDesc), len(file_proto_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   26,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
