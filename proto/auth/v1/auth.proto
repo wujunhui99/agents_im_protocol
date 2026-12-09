@@ -35,6 +35,20 @@ service Auth {
   // Rotate/Revoke 是 Agent 凭证生命周期：actor 必须是被操作的 Agent 本身或 admin。
   rpc RotateAgentCredential(RotateAgentCredentialRequest) returns (RotateAgentCredentialResponse);
   rpc RevokeAgentCredential(RevokeAgentCredentialRequest) returns (RevokeAgentCredentialResponse);
+
+  // ---- Passkey / WebAuthn（auth 域自有 RP，不新建会话体系）----
+  // challenge 只存在于服务端 ceremony 存储；客户端提交的 challenge 一律忽略。
+  // 注册/管理接口的 account_id 由 BFF 从 JWT 注入，客户端请求体不得决定账号。
+  // 注销最后一个 credential 时若账号没有其它可用登录方式，返回
+  // PASSKEY_LAST_CREDENTIAL（不含 credential 是否存在等细节）。
+  rpc PasskeyRegistrationBegin(PasskeyRegistrationBeginRequest) returns (PasskeyRegistrationBeginResponse);
+  rpc PasskeyRegistrationFinish(PasskeyRegistrationFinishRequest) returns (PasskeyCredentialResponse);
+  rpc PasskeyLoginBegin(PasskeyLoginBeginRequest) returns (PasskeyLoginBeginResponse);
+  // Finish 成功后复用与密码/邮箱验证码登录相同的 JWT + 活跃会话签发逻辑。
+  rpc PasskeyLoginFinish(PasskeyLoginFinishRequest) returns (AuthResponse);
+  rpc ListPasskeys(ListPasskeysRequest) returns (ListPasskeysResponse);
+  rpc RenamePasskey(RenamePasskeyRequest) returns (PasskeyCredentialResponse);
+  rpc RevokePasskey(RevokePasskeyRequest) returns (RevokePasskeyResponse);
 }
 
 message RegisterRequest {
@@ -250,4 +264,94 @@ message RevokeAgentCredentialResponse {
   string account_id = 1;
   string client_id = 2;
   bool revoked = 3;
+}
+
+// ---------------------------------------------------------------------------
+// Passkey / WebAuthn（v0.11.0）
+// ---------------------------------------------------------------------------
+
+message PasskeyRegistrationBeginRequest {
+  // account_id 由 BFF 从 JWT 注入；不读取客户端提交的邮箱或账号。
+  string account_id = 1;
+  string client_ip = 2;
+}
+
+message PasskeyRegistrationBeginResponse {
+  // ceremony_id 是服务端随机生成的一次性句柄，客户端不可猜测。
+  string ceremony_id = 1;
+  // public_key_json 是 WebAuthn CredentialCreation JSON（含外层 publicKey），
+  // 由 BFF 解包后原样返回浏览器；不含挑战以外的账号信息。
+  string public_key_json = 2;
+  int64 expires_in_seconds = 3;
+}
+
+message PasskeyRegistrationFinishRequest {
+  string account_id = 1;
+  string ceremony_id = 2;
+  // credential_json 是浏览器 attestation response 原文，服务端只用于校验，不落库。
+  string credential_json = 3;
+  // name 是用户可读的凭证名称（缺省由服务端生成）。
+  string name = 4;
+  string client_ip = 5;
+}
+
+message PasskeyCredential {
+  // id 是内部随机标识（不是 credential_id，避免把认证材料暴露给管理 UI）。
+  string id = 1;
+  string name = 2;
+  string created_at = 3;
+  // last_used_at 为空表示尚未用于登录。
+  string last_used_at = 4;
+  bool backup_eligible = 5;
+  bool backup_state = 6;
+  repeated string transports = 7;
+}
+
+message PasskeyCredentialResponse {
+  PasskeyCredential credential = 1;
+}
+
+message PasskeyLoginBeginRequest {
+  // 匿名开始：discoverable credential，不需要邮箱/账号。
+  string client_ip = 1;
+}
+
+message PasskeyLoginBeginResponse {
+  string ceremony_id = 1;
+  string public_key_json = 2;
+  int64 expires_in_seconds = 3;
+}
+
+message PasskeyLoginFinishRequest {
+  string ceremony_id = 1;
+  string credential_json = 2;
+  string device = 3;
+  string client_ip = 4;
+}
+
+message ListPasskeysRequest {
+  string account_id = 1;
+}
+
+message ListPasskeysResponse {
+  repeated PasskeyCredential credentials = 1;
+  // fallback_login_available 表示账号仍有密码或已验证邮箱可登录，
+  // 前端据此提示「最后一个通行密钥」风险。
+  bool fallback_login_available = 2;
+}
+
+message RenamePasskeyRequest {
+  string account_id = 1;
+  string passkey_id = 2;
+  string name = 3;
+}
+
+message RevokePasskeyRequest {
+  string account_id = 1;
+  string passkey_id = 2;
+}
+
+message RevokePasskeyResponse {
+  bool revoked = 1;
+  int32 remaining_count = 2;
 }
