@@ -2705,6 +2705,106 @@ func (x *RevokePasskeyResponse) GetRemainingCount() int32 {
 	return 0
 }
 
+// ChangePasswordRequest 是「已登录修改密码」的入参。
+// account_id 必须由 BFF 从已认证 JWT 填入，客户端 HTTP body 不携带账号。
+type ChangePasswordRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	AccountId string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// password 是新密码明文（仅经 TLS/in-cluster 传输，服务端只落 bcrypt 哈希）。
+	Password      string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordRequest) Reset() {
+	*x = ChangePasswordRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordRequest) ProtoMessage() {}
+
+func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
+func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *ChangePasswordRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type ChangePasswordResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// changed=true 表示密码已更新；账号不存在/类型不允许时统一返回无细节错误。
+	Changed       bool `protobuf:"varint,1,opt,name=changed,proto3" json:"changed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordResponse) Reset() {
+	*x = ChangePasswordResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordResponse) ProtoMessage() {}
+
+func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordResponse.ProtoReflect.Descriptor instead.
+func (*ChangePasswordResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *ChangePasswordResponse) GetChanged() bool {
+	if x != nil {
+		return x.Changed
+	}
+	return false
+}
+
 var File_proto_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_proto_auth_v1_auth_proto_rawDesc = "" +
@@ -2943,7 +3043,13 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"passkey_id\x18\x02 \x01(\tR\tpasskeyId\"Z\n" +
 	"\x15RevokePasskeyResponse\x12\x18\n" +
 	"\arevoked\x18\x01 \x01(\bR\arevoked\x12'\n" +
-	"\x0fremaining_count\x18\x02 \x01(\x05R\x0eremainingCount2\xde\x10\n" +
+	"\x0fremaining_count\x18\x02 \x01(\x05R\x0eremainingCount\"R\n" +
+	"\x15ChangePasswordRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"2\n" +
+	"\x16ChangePasswordResponse\x12\x18\n" +
+	"\achanged\x18\x01 \x01(\bR\achanged2\xb1\x11\n" +
 	"\x04Auth\x12m\n" +
 	"\x1cRequestRegistrationEmailCode\x12%.auth.v1.RegistrationEmailCodeRequest\x1a&.auth.v1.RegistrationEmailCodeResponse\x12;\n" +
 	"\bRegister\x12\x18.auth.v1.RegisterRequest\x1a\x15.auth.v1.AuthResponse\x125\n" +
@@ -2970,7 +3076,8 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\x12PasskeyLoginFinish\x12\".auth.v1.PasskeyLoginFinishRequest\x1a\x15.auth.v1.AuthResponse\x12K\n" +
 	"\fListPasskeys\x12\x1c.auth.v1.ListPasskeysRequest\x1a\x1d.auth.v1.ListPasskeysResponse\x12R\n" +
 	"\rRenamePasskey\x12\x1d.auth.v1.RenamePasskeyRequest\x1a\".auth.v1.PasskeyCredentialResponse\x12N\n" +
-	"\rRevokePasskey\x12\x1d.auth.v1.RevokePasskeyRequest\x1a\x1e.auth.v1.RevokePasskeyResponseB7Z5github.com/wujunhui99/agents_im_protocol/auth/v1;authb\x06proto3"
+	"\rRevokePasskey\x12\x1d.auth.v1.RevokePasskeyRequest\x1a\x1e.auth.v1.RevokePasskeyResponse\x12Q\n" +
+	"\x0eChangePassword\x12\x1e.auth.v1.ChangePasswordRequest\x1a\x1f.auth.v1.ChangePasswordResponseB7Z5github.com/wujunhui99/agents_im_protocol/auth/v1;authb\x06proto3"
 
 var (
 	file_proto_auth_v1_auth_proto_rawDescOnce sync.Once
@@ -2984,7 +3091,7 @@ func file_proto_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_proto_auth_v1_auth_proto_rawDescData
 }
 
-var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_proto_auth_v1_auth_proto_goTypes = []any{
 	(*RegisterRequest)(nil),                  // 0: auth.v1.RegisterRequest
 	(*LoginRequest)(nil),                     // 1: auth.v1.LoginRequest
@@ -3027,10 +3134,12 @@ var file_proto_auth_v1_auth_proto_goTypes = []any{
 	(*RenamePasskeyRequest)(nil),             // 38: auth.v1.RenamePasskeyRequest
 	(*RevokePasskeyRequest)(nil),             // 39: auth.v1.RevokePasskeyRequest
 	(*RevokePasskeyResponse)(nil),            // 40: auth.v1.RevokePasskeyResponse
-	nil,                                      // 41: auth.v1.RegisterAgentRequest.MetadataEntry
+	(*ChangePasswordRequest)(nil),            // 41: auth.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil),           // 42: auth.v1.ChangePasswordResponse
+	nil,                                      // 43: auth.v1.RegisterAgentRequest.MetadataEntry
 }
 var file_proto_auth_v1_auth_proto_depIdxs = []int32{
-	41, // 0: auth.v1.RegisterAgentRequest.metadata:type_name -> auth.v1.RegisterAgentRequest.MetadataEntry
+	43, // 0: auth.v1.RegisterAgentRequest.metadata:type_name -> auth.v1.RegisterAgentRequest.MetadataEntry
 	31, // 1: auth.v1.PasskeyCredentialResponse.credential:type_name -> auth.v1.PasskeyCredential
 	31, // 2: auth.v1.ListPasskeysResponse.credentials:type_name -> auth.v1.PasskeyCredential
 	2,  // 3: auth.v1.Auth.RequestRegistrationEmailCode:input_type -> auth.v1.RegistrationEmailCodeRequest
@@ -3057,32 +3166,34 @@ var file_proto_auth_v1_auth_proto_depIdxs = []int32{
 	36, // 24: auth.v1.Auth.ListPasskeys:input_type -> auth.v1.ListPasskeysRequest
 	38, // 25: auth.v1.Auth.RenamePasskey:input_type -> auth.v1.RenamePasskeyRequest
 	39, // 26: auth.v1.Auth.RevokePasskey:input_type -> auth.v1.RevokePasskeyRequest
-	3,  // 27: auth.v1.Auth.RequestRegistrationEmailCode:output_type -> auth.v1.RegistrationEmailCodeResponse
-	8,  // 28: auth.v1.Auth.Register:output_type -> auth.v1.AuthResponse
-	8,  // 29: auth.v1.Auth.Login:output_type -> auth.v1.AuthResponse
-	5,  // 30: auth.v1.Auth.SendLoginEmailCode:output_type -> auth.v1.LoginEmailCodeResponse
-	8,  // 31: auth.v1.Auth.LoginWithEmailCode:output_type -> auth.v1.AuthResponse
-	9,  // 32: auth.v1.Auth.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
-	9,  // 33: auth.v1.Auth.ParseToken:output_type -> auth.v1.ValidateTokenResponse
-	11, // 34: auth.v1.Auth.EnsureTestCredential:output_type -> auth.v1.EnsureTestCredentialResponse
-	13, // 35: auth.v1.Auth.EnsureAdminCredential:output_type -> auth.v1.EnsureAdminCredentialResponse
-	15, // 36: auth.v1.Auth.RegisterAgent:output_type -> auth.v1.RegisterAgentResponse
-	8,  // 37: auth.v1.Auth.LoginAgent:output_type -> auth.v1.AuthResponse
-	17, // 38: auth.v1.Auth.VerifyAgentEmail:output_type -> auth.v1.VerifyAgentEmailResponse
-	19, // 39: auth.v1.Auth.ResendAgentVerification:output_type -> auth.v1.ResendAgentVerificationResponse
-	21, // 40: auth.v1.Auth.RequestAgentPasswordReset:output_type -> auth.v1.AgentPasswordResetResponse
-	23, // 41: auth.v1.Auth.ResetAgentPassword:output_type -> auth.v1.ResetAgentPasswordResponse
-	25, // 42: auth.v1.Auth.RotateAgentCredential:output_type -> auth.v1.RotateAgentCredentialResponse
-	27, // 43: auth.v1.Auth.RevokeAgentCredential:output_type -> auth.v1.RevokeAgentCredentialResponse
-	29, // 44: auth.v1.Auth.PasskeyRegistrationBegin:output_type -> auth.v1.PasskeyRegistrationBeginResponse
-	32, // 45: auth.v1.Auth.PasskeyRegistrationFinish:output_type -> auth.v1.PasskeyCredentialResponse
-	34, // 46: auth.v1.Auth.PasskeyLoginBegin:output_type -> auth.v1.PasskeyLoginBeginResponse
-	8,  // 47: auth.v1.Auth.PasskeyLoginFinish:output_type -> auth.v1.AuthResponse
-	37, // 48: auth.v1.Auth.ListPasskeys:output_type -> auth.v1.ListPasskeysResponse
-	32, // 49: auth.v1.Auth.RenamePasskey:output_type -> auth.v1.PasskeyCredentialResponse
-	40, // 50: auth.v1.Auth.RevokePasskey:output_type -> auth.v1.RevokePasskeyResponse
-	27, // [27:51] is the sub-list for method output_type
-	3,  // [3:27] is the sub-list for method input_type
+	41, // 27: auth.v1.Auth.ChangePassword:input_type -> auth.v1.ChangePasswordRequest
+	3,  // 28: auth.v1.Auth.RequestRegistrationEmailCode:output_type -> auth.v1.RegistrationEmailCodeResponse
+	8,  // 29: auth.v1.Auth.Register:output_type -> auth.v1.AuthResponse
+	8,  // 30: auth.v1.Auth.Login:output_type -> auth.v1.AuthResponse
+	5,  // 31: auth.v1.Auth.SendLoginEmailCode:output_type -> auth.v1.LoginEmailCodeResponse
+	8,  // 32: auth.v1.Auth.LoginWithEmailCode:output_type -> auth.v1.AuthResponse
+	9,  // 33: auth.v1.Auth.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
+	9,  // 34: auth.v1.Auth.ParseToken:output_type -> auth.v1.ValidateTokenResponse
+	11, // 35: auth.v1.Auth.EnsureTestCredential:output_type -> auth.v1.EnsureTestCredentialResponse
+	13, // 36: auth.v1.Auth.EnsureAdminCredential:output_type -> auth.v1.EnsureAdminCredentialResponse
+	15, // 37: auth.v1.Auth.RegisterAgent:output_type -> auth.v1.RegisterAgentResponse
+	8,  // 38: auth.v1.Auth.LoginAgent:output_type -> auth.v1.AuthResponse
+	17, // 39: auth.v1.Auth.VerifyAgentEmail:output_type -> auth.v1.VerifyAgentEmailResponse
+	19, // 40: auth.v1.Auth.ResendAgentVerification:output_type -> auth.v1.ResendAgentVerificationResponse
+	21, // 41: auth.v1.Auth.RequestAgentPasswordReset:output_type -> auth.v1.AgentPasswordResetResponse
+	23, // 42: auth.v1.Auth.ResetAgentPassword:output_type -> auth.v1.ResetAgentPasswordResponse
+	25, // 43: auth.v1.Auth.RotateAgentCredential:output_type -> auth.v1.RotateAgentCredentialResponse
+	27, // 44: auth.v1.Auth.RevokeAgentCredential:output_type -> auth.v1.RevokeAgentCredentialResponse
+	29, // 45: auth.v1.Auth.PasskeyRegistrationBegin:output_type -> auth.v1.PasskeyRegistrationBeginResponse
+	32, // 46: auth.v1.Auth.PasskeyRegistrationFinish:output_type -> auth.v1.PasskeyCredentialResponse
+	34, // 47: auth.v1.Auth.PasskeyLoginBegin:output_type -> auth.v1.PasskeyLoginBeginResponse
+	8,  // 48: auth.v1.Auth.PasskeyLoginFinish:output_type -> auth.v1.AuthResponse
+	37, // 49: auth.v1.Auth.ListPasskeys:output_type -> auth.v1.ListPasskeysResponse
+	32, // 50: auth.v1.Auth.RenamePasskey:output_type -> auth.v1.PasskeyCredentialResponse
+	40, // 51: auth.v1.Auth.RevokePasskey:output_type -> auth.v1.RevokePasskeyResponse
+	42, // 52: auth.v1.Auth.ChangePassword:output_type -> auth.v1.ChangePasswordResponse
+	28, // [28:53] is the sub-list for method output_type
+	3,  // [3:28] is the sub-list for method input_type
 	3,  // [3:3] is the sub-list for extension type_name
 	3,  // [3:3] is the sub-list for extension extendee
 	0,  // [0:3] is the sub-list for field type_name
@@ -3099,7 +3210,7 @@ func file_proto_auth_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_auth_v1_auth_proto_rawDesc), len(file_proto_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   42,
+			NumMessages:   44,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

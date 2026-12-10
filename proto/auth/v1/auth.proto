@@ -49,6 +49,13 @@ service Auth {
   rpc ListPasskeys(ListPasskeysRequest) returns (ListPasskeysResponse);
   rpc RenamePasskey(RenamePasskeyRequest) returns (PasskeyCredentialResponse);
   rpc RevokePasskey(RevokePasskeyRequest) returns (RevokePasskeyResponse);
+
+  // ---- 忘记密码（已登录重置）----
+  // 忘记密码流程：邮箱验证码登录拿到 JWT 后，前端带 Bearer token 调用本 RPC
+  // 设置新密码。account_id 由 BFF 从 JWT 注入，RPC 不接受客户端自报账号。
+  // 仅允许人类账号（human/admin/test）；agent 账号一律拒绝。只更新
+  // auth_credentials 的密码哈希，不吊销当前或其它设备的既有会话。
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
 }
 
 message RegisterRequest {
@@ -354,4 +361,17 @@ message RevokePasskeyRequest {
 message RevokePasskeyResponse {
   bool revoked = 1;
   int32 remaining_count = 2;
+}
+
+// ChangePasswordRequest 是「已登录修改密码」的入参。
+// account_id 必须由 BFF 从已认证 JWT 填入，客户端 HTTP body 不携带账号。
+message ChangePasswordRequest {
+  string account_id = 1;
+  // password 是新密码明文（仅经 TLS/in-cluster 传输，服务端只落 bcrypt 哈希）。
+  string password = 2;
+}
+
+message ChangePasswordResponse {
+  // changed=true 表示密码已更新；账号不存在/类型不允许时统一返回无细节错误。
+  bool changed = 1;
 }

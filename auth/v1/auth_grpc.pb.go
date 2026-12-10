@@ -43,6 +43,7 @@ const (
 	Auth_ListPasskeys_FullMethodName                 = "/auth.v1.Auth/ListPasskeys"
 	Auth_RenamePasskey_FullMethodName                = "/auth.v1.Auth/RenamePasskey"
 	Auth_RevokePasskey_FullMethodName                = "/auth.v1.Auth/RevokePasskey"
+	Auth_ChangePassword_FullMethodName               = "/auth.v1.Auth/ChangePassword"
 )
 
 // AuthClient is the client API for Auth service.
@@ -91,6 +92,12 @@ type AuthClient interface {
 	ListPasskeys(ctx context.Context, in *ListPasskeysRequest, opts ...grpc.CallOption) (*ListPasskeysResponse, error)
 	RenamePasskey(ctx context.Context, in *RenamePasskeyRequest, opts ...grpc.CallOption) (*PasskeyCredentialResponse, error)
 	RevokePasskey(ctx context.Context, in *RevokePasskeyRequest, opts ...grpc.CallOption) (*RevokePasskeyResponse, error)
+	// ---- 忘记密码（已登录重置）----
+	// 忘记密码流程：邮箱验证码登录拿到 JWT 后，前端带 Bearer token 调用本 RPC
+	// 设置新密码。account_id 由 BFF 从 JWT 注入，RPC 不接受客户端自报账号。
+	// 仅允许人类账号（human/admin/test）；agent 账号一律拒绝。只更新
+	// auth_credentials 的密码哈希，不吊销当前或其它设备的既有会话。
+	ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*ChangePasswordResponse, error)
 }
 
 type authClient struct {
@@ -341,6 +348,16 @@ func (c *authClient) RevokePasskey(ctx context.Context, in *RevokePasskeyRequest
 	return out, nil
 }
 
+func (c *authClient) ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*ChangePasswordResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ChangePasswordResponse)
+	err := c.cc.Invoke(ctx, Auth_ChangePassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServer is the server API for Auth service.
 // All implementations must embed UnimplementedAuthServer
 // for forward compatibility.
@@ -387,6 +404,12 @@ type AuthServer interface {
 	ListPasskeys(context.Context, *ListPasskeysRequest) (*ListPasskeysResponse, error)
 	RenamePasskey(context.Context, *RenamePasskeyRequest) (*PasskeyCredentialResponse, error)
 	RevokePasskey(context.Context, *RevokePasskeyRequest) (*RevokePasskeyResponse, error)
+	// ---- 忘记密码（已登录重置）----
+	// 忘记密码流程：邮箱验证码登录拿到 JWT 后，前端带 Bearer token 调用本 RPC
+	// 设置新密码。account_id 由 BFF 从 JWT 注入，RPC 不接受客户端自报账号。
+	// 仅允许人类账号（human/admin/test）；agent 账号一律拒绝。只更新
+	// auth_credentials 的密码哈希，不吊销当前或其它设备的既有会话。
+	ChangePassword(context.Context, *ChangePasswordRequest) (*ChangePasswordResponse, error)
 	mustEmbedUnimplementedAuthServer()
 }
 
@@ -468,6 +491,9 @@ func (UnimplementedAuthServer) RenamePasskey(context.Context, *RenamePasskeyRequ
 }
 func (UnimplementedAuthServer) RevokePasskey(context.Context, *RevokePasskeyRequest) (*RevokePasskeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RevokePasskey not implemented")
+}
+func (UnimplementedAuthServer) ChangePassword(context.Context, *ChangePasswordRequest) (*ChangePasswordResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ChangePassword not implemented")
 }
 func (UnimplementedAuthServer) mustEmbedUnimplementedAuthServer() {}
 func (UnimplementedAuthServer) testEmbeddedByValue()              {}
@@ -922,6 +948,24 @@ func _Auth_RevokePasskey_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Auth_ChangePassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ChangePasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).ChangePassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_ChangePassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).ChangePassword(ctx, req.(*ChangePasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Auth_ServiceDesc is the grpc.ServiceDesc for Auth service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1024,6 +1068,10 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RevokePasskey",
 			Handler:    _Auth_RevokePasskey_Handler,
+		},
+		{
+			MethodName: "ChangePassword",
+			Handler:    _Auth_ChangePassword_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
