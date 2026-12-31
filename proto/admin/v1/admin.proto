@@ -326,11 +326,18 @@ message FeedbackCreateRequest {
   string page_url = 6;
   string user_agent = 7;
   google.protobuf.Struct client_meta = 8;
+  // Optional client-generated idempotency key. When set, CreateFeedback is
+  // idempotent for (user_id, client_request_id) and enforces the daily MCP
+  // feedback quota for that user. Empty keeps the existing human-feedback path.
+  string client_request_id = 9;
 }
 
 message FeedbackCreateResponse {
   string feedback_id = 1;
   string status = 2;
+  // True when client_request_id matched an existing feedback row and no new
+  // row was created.
+  bool deduplicated = 3;
 }
 
 message TaskReportListRequest {

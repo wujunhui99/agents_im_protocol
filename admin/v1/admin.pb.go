@@ -2707,17 +2707,21 @@ func (x *FeedbackUpdateResponse) GetFeedback() *AdminFeedback {
 
 // 用户提交反馈(来自 msg-api BFF 的 POST /api/feedback)。
 type FeedbackCreateRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Category      string                 `protobuf:"bytes,2,opt,name=category,proto3" json:"category,omitempty"`
-	Title         string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
-	Content       string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
-	Contact       string                 `protobuf:"bytes,5,opt,name=contact,proto3" json:"contact,omitempty"`
-	PageUrl       string                 `protobuf:"bytes,6,opt,name=page_url,json=pageUrl,proto3" json:"page_url,omitempty"`
-	UserAgent     string                 `protobuf:"bytes,7,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
-	ClientMeta    *structpb.Struct       `protobuf:"bytes,8,opt,name=client_meta,json=clientMeta,proto3" json:"client_meta,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	UserId     string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Category   string                 `protobuf:"bytes,2,opt,name=category,proto3" json:"category,omitempty"`
+	Title      string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	Content    string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
+	Contact    string                 `protobuf:"bytes,5,opt,name=contact,proto3" json:"contact,omitempty"`
+	PageUrl    string                 `protobuf:"bytes,6,opt,name=page_url,json=pageUrl,proto3" json:"page_url,omitempty"`
+	UserAgent  string                 `protobuf:"bytes,7,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
+	ClientMeta *structpb.Struct       `protobuf:"bytes,8,opt,name=client_meta,json=clientMeta,proto3" json:"client_meta,omitempty"`
+	// Optional client-generated idempotency key. When set, CreateFeedback is
+	// idempotent for (user_id, client_request_id) and enforces the daily MCP
+	// feedback quota for that user. Empty keeps the existing human-feedback path.
+	ClientRequestId string `protobuf:"bytes,9,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *FeedbackCreateRequest) Reset() {
@@ -2806,10 +2810,20 @@ func (x *FeedbackCreateRequest) GetClientMeta() *structpb.Struct {
 	return nil
 }
 
+func (x *FeedbackCreateRequest) GetClientRequestId() string {
+	if x != nil {
+		return x.ClientRequestId
+	}
+	return ""
+}
+
 type FeedbackCreateResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FeedbackId    string                 `protobuf:"bytes,1,opt,name=feedback_id,json=feedbackId,proto3" json:"feedback_id,omitempty"`
-	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	FeedbackId string                 `protobuf:"bytes,1,opt,name=feedback_id,json=feedbackId,proto3" json:"feedback_id,omitempty"`
+	Status     string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	// True when client_request_id matched an existing feedback row and no new
+	// row was created.
+	Deduplicated  bool `protobuf:"varint,3,opt,name=deduplicated,proto3" json:"deduplicated,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2856,6 +2870,13 @@ func (x *FeedbackCreateResponse) GetStatus() string {
 		return x.Status
 	}
 	return ""
+}
+
+func (x *FeedbackCreateResponse) GetDeduplicated() bool {
+	if x != nil {
+		return x.Deduplicated
+	}
+	return false
 }
 
 type TaskReportListRequest struct {
@@ -3469,7 +3490,7 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
 	"admin_note\x18\x03 \x01(\tR\tadminNote\"M\n" +
 	"\x16FeedbackUpdateResponse\x123\n" +
-	"\bfeedback\x18\x01 \x01(\v2\x17.admin.v1.AdminFeedbackR\bfeedback\"\x8a\x02\n" +
+	"\bfeedback\x18\x01 \x01(\v2\x17.admin.v1.AdminFeedbackR\bfeedback\"\xb6\x02\n" +
 	"\x15FeedbackCreateRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1a\n" +
 	"\bcategory\x18\x02 \x01(\tR\bcategory\x12\x14\n" +
@@ -3480,11 +3501,13 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
 	"user_agent\x18\a \x01(\tR\tuserAgent\x128\n" +
 	"\vclient_meta\x18\b \x01(\v2\x17.google.protobuf.StructR\n" +
-	"clientMeta\"Q\n" +
+	"clientMeta\x12*\n" +
+	"\x11client_request_id\x18\t \x01(\tR\x0fclientRequestId\"u\n" +
 	"\x16FeedbackCreateResponse\x12\x1f\n" +
 	"\vfeedback_id\x18\x01 \x01(\tR\n" +
 	"feedbackId\x12\x16\n" +
-	"\x06status\x18\x02 \x01(\tR\x06status\"_\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\"\n" +
+	"\fdeduplicated\x18\x03 \x01(\bR\fdeduplicated\"_\n" +
 	"\x15TaskReportListRequest\x12\x18\n" +
 	"\aoutcome\x18\x01 \x01(\tR\aoutcome\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
