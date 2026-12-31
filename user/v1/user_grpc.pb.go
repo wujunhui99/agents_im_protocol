@@ -31,6 +31,7 @@ const (
 	User_GetUsersByIDs_FullMethodName           = "/user.v1.User/GetUsersByIDs"
 	User_SearchAccounts_FullMethodName          = "/user.v1.User/SearchAccounts"
 	User_CountAccounts_FullMethodName           = "/user.v1.User/CountAccounts"
+	User_GetAccountStats_FullMethodName         = "/user.v1.User/GetAccountStats"
 	User_UpdateUserProfile_FullMethodName       = "/user.v1.User/UpdateUserProfile"
 	User_UpdateUserAvatar_FullMethodName        = "/user.v1.User/UpdateUserAvatar"
 	User_CreateTestAccount_FullMethodName       = "/user.v1.User/CreateTestAccount"
@@ -74,6 +75,9 @@ type UserClient interface {
 	SearchAccounts(ctx context.Context, in *SearchAccountsRequest, opts ...grpc.CallOption) (*SearchAccountsResponse, error)
 	// CountAccounts 统计账号总数（管理后台 dashboard 用）。
 	CountAccounts(ctx context.Context, in *CountAccountsRequest, opts ...grpc.CallOption) (*CountAccountsResponse, error)
+	// GetAccountStats 返回管理后台 dashboard 的 human 账号统计：总量 + 按
+	// Asia/Shanghai 自然日聚合的最近 N 天新增 human 账号（account_type != agent）。
+	GetAccountStats(ctx context.Context, in *GetAccountStatsRequest, opts ...grpc.CallOption) (*GetAccountStatsResponse, error)
 	UpdateUserProfile(ctx context.Context, in *UpdateUserProfileRequest, opts ...grpc.CallOption) (*UserResponse, error)
 	UpdateUserAvatar(ctx context.Context, in *UpdateUserAvatarRequest, opts ...grpc.CallOption) (*UserResponse, error)
 	// CreateTestAccount 创建管理后台用的测试账户（account_type=test）。
@@ -216,6 +220,16 @@ func (c *userClient) CountAccounts(ctx context.Context, in *CountAccountsRequest
 	return out, nil
 }
 
+func (c *userClient) GetAccountStats(ctx context.Context, in *GetAccountStatsRequest, opts ...grpc.CallOption) (*GetAccountStatsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAccountStatsResponse)
+	err := c.cc.Invoke(ctx, User_GetAccountStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *userClient) UpdateUserProfile(ctx context.Context, in *UpdateUserProfileRequest, opts ...grpc.CallOption) (*UserResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UserResponse)
@@ -284,6 +298,9 @@ type UserServer interface {
 	SearchAccounts(context.Context, *SearchAccountsRequest) (*SearchAccountsResponse, error)
 	// CountAccounts 统计账号总数（管理后台 dashboard 用）。
 	CountAccounts(context.Context, *CountAccountsRequest) (*CountAccountsResponse, error)
+	// GetAccountStats 返回管理后台 dashboard 的 human 账号统计：总量 + 按
+	// Asia/Shanghai 自然日聚合的最近 N 天新增 human 账号（account_type != agent）。
+	GetAccountStats(context.Context, *GetAccountStatsRequest) (*GetAccountStatsResponse, error)
 	UpdateUserProfile(context.Context, *UpdateUserProfileRequest) (*UserResponse, error)
 	UpdateUserAvatar(context.Context, *UpdateUserAvatarRequest) (*UserResponse, error)
 	// CreateTestAccount 创建管理后台用的测试账户（account_type=test）。
@@ -337,6 +354,9 @@ func (UnimplementedUserServer) SearchAccounts(context.Context, *SearchAccountsRe
 }
 func (UnimplementedUserServer) CountAccounts(context.Context, *CountAccountsRequest) (*CountAccountsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CountAccounts not implemented")
+}
+func (UnimplementedUserServer) GetAccountStats(context.Context, *GetAccountStatsRequest) (*GetAccountStatsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAccountStats not implemented")
 }
 func (UnimplementedUserServer) UpdateUserProfile(context.Context, *UpdateUserProfileRequest) (*UserResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateUserProfile not implemented")
@@ -584,6 +604,24 @@ func _User_CountAccounts_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _User_GetAccountStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAccountStatsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).GetAccountStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_GetAccountStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).GetAccountStats(ctx, req.(*GetAccountStatsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _User_UpdateUserProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UpdateUserProfileRequest)
 	if err := dec(in); err != nil {
@@ -692,6 +730,10 @@ var User_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CountAccounts",
 			Handler:    _User_CountAccounts_Handler,
+		},
+		{
+			MethodName: "GetAccountStats",
+			Handler:    _User_GetAccountStats_Handler,
 		},
 		{
 			MethodName: "UpdateUserProfile",

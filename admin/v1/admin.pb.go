@@ -1510,12 +1510,13 @@ func (x *AdminAgentPythonExec) GetCreatedAt() string {
 }
 
 type AdminDashboardTotals struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Users         int64                  `protobuf:"varint,1,opt,name=users,proto3" json:"users,omitempty"`
-	Conversations int64                  `protobuf:"varint,2,opt,name=conversations,proto3" json:"conversations,omitempty"`
-	Messages      int64                  `protobuf:"varint,3,opt,name=messages,proto3" json:"messages,omitempty"`
-	AiRuns        int64                  `protobuf:"varint,4,opt,name=ai_runs,json=aiRuns,proto3" json:"ai_runs,omitempty"`
-	FailedAiRuns  int64                  `protobuf:"varint,5,opt,name=failed_ai_runs,json=failedAiRuns,proto3" json:"failed_ai_runs,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// human 账号总数（admin/user/test；不含 agent）。
+	Users         int64 `protobuf:"varint,1,opt,name=users,proto3" json:"users,omitempty"`
+	Conversations int64 `protobuf:"varint,2,opt,name=conversations,proto3" json:"conversations,omitempty"`
+	Messages      int64 `protobuf:"varint,3,opt,name=messages,proto3" json:"messages,omitempty"`
+	AiRuns        int64 `protobuf:"varint,4,opt,name=ai_runs,json=aiRuns,proto3" json:"ai_runs,omitempty"`
+	FailedAiRuns  int64 `protobuf:"varint,5,opt,name=failed_ai_runs,json=failedAiRuns,proto3" json:"failed_ai_runs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1629,18 +1630,73 @@ func (x *DashboardRequest) GetLimit() int32 {
 	return 0
 }
 
+type DailyNewHumanUsers struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Asia/Shanghai 自然日，格式 YYYY-MM-DD。
+	Date          string `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	Count         int64  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DailyNewHumanUsers) Reset() {
+	*x = DailyNewHumanUsers{}
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DailyNewHumanUsers) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DailyNewHumanUsers) ProtoMessage() {}
+
+func (x *DailyNewHumanUsers) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DailyNewHumanUsers.ProtoReflect.Descriptor instead.
+func (*DailyNewHumanUsers) Descriptor() ([]byte, []int) {
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *DailyNewHumanUsers) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *DailyNewHumanUsers) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
 type DashboardResponse struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	Totals              *AdminDashboardTotals  `protobuf:"bytes,1,opt,name=totals,proto3" json:"totals,omitempty"`
 	RecentTraces        []*AdminLLMTrace       `protobuf:"bytes,2,rep,name=recent_traces,json=recentTraces,proto3" json:"recent_traces,omitempty"`
 	RecentConversations []*AdminConversation   `protobuf:"bytes,3,rep,name=recent_conversations,json=recentConversations,proto3" json:"recent_conversations,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// 最近 30 天每个自然日新增的 human 账号（排除 agent），日期升序、含零值。
+	DailyNewHumanUsers []*DailyNewHumanUsers `protobuf:"bytes,4,rep,name=daily_new_human_users,json=dailyNewHumanUsers,proto3" json:"daily_new_human_users,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *DashboardResponse) Reset() {
 	*x = DashboardResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[12]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1652,7 +1708,7 @@ func (x *DashboardResponse) String() string {
 func (*DashboardResponse) ProtoMessage() {}
 
 func (x *DashboardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[12]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1665,7 +1721,7 @@ func (x *DashboardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardResponse.ProtoReflect.Descriptor instead.
 func (*DashboardResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{12}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DashboardResponse) GetTotals() *AdminDashboardTotals {
@@ -1689,6 +1745,13 @@ func (x *DashboardResponse) GetRecentConversations() []*AdminConversation {
 	return nil
 }
 
+func (x *DashboardResponse) GetDailyNewHumanUsers() []*DailyNewHumanUsers {
+	if x != nil {
+		return x.DailyNewHumanUsers
+	}
+	return nil
+}
+
 type ConversationMessagesRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
@@ -1702,7 +1765,7 @@ type ConversationMessagesRequest struct {
 
 func (x *ConversationMessagesRequest) Reset() {
 	*x = ConversationMessagesRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[13]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1714,7 +1777,7 @@ func (x *ConversationMessagesRequest) String() string {
 func (*ConversationMessagesRequest) ProtoMessage() {}
 
 func (x *ConversationMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[13]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1727,7 +1790,7 @@ func (x *ConversationMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConversationMessagesRequest.ProtoReflect.Descriptor instead.
 func (*ConversationMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{13}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ConversationMessagesRequest) GetConversationId() string {
@@ -1777,7 +1840,7 @@ type ConversationMessagesResponse struct {
 
 func (x *ConversationMessagesResponse) Reset() {
 	*x = ConversationMessagesResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[14]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1789,7 +1852,7 @@ func (x *ConversationMessagesResponse) String() string {
 func (*ConversationMessagesResponse) ProtoMessage() {}
 
 func (x *ConversationMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[14]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1802,7 +1865,7 @@ func (x *ConversationMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConversationMessagesResponse.ProtoReflect.Descriptor instead.
 func (*ConversationMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{14}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ConversationMessagesResponse) GetConversationId() string {
@@ -1843,7 +1906,7 @@ type UserSearchRequest struct {
 
 func (x *UserSearchRequest) Reset() {
 	*x = UserSearchRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[15]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1855,7 +1918,7 @@ func (x *UserSearchRequest) String() string {
 func (*UserSearchRequest) ProtoMessage() {}
 
 func (x *UserSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[15]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1868,7 +1931,7 @@ func (x *UserSearchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserSearchRequest.ProtoReflect.Descriptor instead.
 func (*UserSearchRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{15}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UserSearchRequest) GetQuery() string {
@@ -1894,7 +1957,7 @@ type UserSearchResponse struct {
 
 func (x *UserSearchResponse) Reset() {
 	*x = UserSearchResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[16]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1906,7 +1969,7 @@ func (x *UserSearchResponse) String() string {
 func (*UserSearchResponse) ProtoMessage() {}
 
 func (x *UserSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[16]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1919,7 +1982,7 @@ func (x *UserSearchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserSearchResponse.ProtoReflect.Descriptor instead.
 func (*UserSearchResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{16}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UserSearchResponse) GetUsers() []*AdminUser {
@@ -1938,7 +2001,7 @@ type UserDetailRequest struct {
 
 func (x *UserDetailRequest) Reset() {
 	*x = UserDetailRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[17]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1950,7 +2013,7 @@ func (x *UserDetailRequest) String() string {
 func (*UserDetailRequest) ProtoMessage() {}
 
 func (x *UserDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[17]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1963,7 +2026,7 @@ func (x *UserDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserDetailRequest.ProtoReflect.Descriptor instead.
 func (*UserDetailRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{17}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UserDetailRequest) GetAccountId() string {
@@ -1982,7 +2045,7 @@ type UserDetailResponse struct {
 
 func (x *UserDetailResponse) Reset() {
 	*x = UserDetailResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[18]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1994,7 +2057,7 @@ func (x *UserDetailResponse) String() string {
 func (*UserDetailResponse) ProtoMessage() {}
 
 func (x *UserDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[18]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2007,7 +2070,7 @@ func (x *UserDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserDetailResponse.ProtoReflect.Descriptor instead.
 func (*UserDetailResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{18}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UserDetailResponse) GetUser() *AdminUser {
@@ -2026,7 +2089,7 @@ type UserFriendsRequest struct {
 
 func (x *UserFriendsRequest) Reset() {
 	*x = UserFriendsRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[19]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2038,7 +2101,7 @@ func (x *UserFriendsRequest) String() string {
 func (*UserFriendsRequest) ProtoMessage() {}
 
 func (x *UserFriendsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[19]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2051,7 +2114,7 @@ func (x *UserFriendsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserFriendsRequest.ProtoReflect.Descriptor instead.
 func (*UserFriendsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{19}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UserFriendsRequest) GetAccountId() string {
@@ -2070,7 +2133,7 @@ type UserFriendsResponse struct {
 
 func (x *UserFriendsResponse) Reset() {
 	*x = UserFriendsResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[20]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2082,7 +2145,7 @@ func (x *UserFriendsResponse) String() string {
 func (*UserFriendsResponse) ProtoMessage() {}
 
 func (x *UserFriendsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[20]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2095,7 +2158,7 @@ func (x *UserFriendsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserFriendsResponse.ProtoReflect.Descriptor instead.
 func (*UserFriendsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{20}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *UserFriendsResponse) GetFriends() []*AdminFriend {
@@ -2114,7 +2177,7 @@ type UserConversationsRequest struct {
 
 func (x *UserConversationsRequest) Reset() {
 	*x = UserConversationsRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[21]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2126,7 +2189,7 @@ func (x *UserConversationsRequest) String() string {
 func (*UserConversationsRequest) ProtoMessage() {}
 
 func (x *UserConversationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[21]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2139,7 +2202,7 @@ func (x *UserConversationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserConversationsRequest.ProtoReflect.Descriptor instead.
 func (*UserConversationsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{21}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *UserConversationsRequest) GetAccountId() string {
@@ -2158,7 +2221,7 @@ type UserConversationsResponse struct {
 
 func (x *UserConversationsResponse) Reset() {
 	*x = UserConversationsResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[22]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2170,7 +2233,7 @@ func (x *UserConversationsResponse) String() string {
 func (*UserConversationsResponse) ProtoMessage() {}
 
 func (x *UserConversationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[22]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2183,7 +2246,7 @@ func (x *UserConversationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserConversationsResponse.ProtoReflect.Descriptor instead.
 func (*UserConversationsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{22}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *UserConversationsResponse) GetConversations() []*AdminConversation {
@@ -2204,7 +2267,7 @@ type LLMTraceListRequest struct {
 
 func (x *LLMTraceListRequest) Reset() {
 	*x = LLMTraceListRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[23]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2216,7 +2279,7 @@ func (x *LLMTraceListRequest) String() string {
 func (*LLMTraceListRequest) ProtoMessage() {}
 
 func (x *LLMTraceListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[23]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2229,7 +2292,7 @@ func (x *LLMTraceListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LLMTraceListRequest.ProtoReflect.Descriptor instead.
 func (*LLMTraceListRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{23}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *LLMTraceListRequest) GetStatus() string {
@@ -2262,7 +2325,7 @@ type LLMTraceListResponse struct {
 
 func (x *LLMTraceListResponse) Reset() {
 	*x = LLMTraceListResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[24]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2274,7 +2337,7 @@ func (x *LLMTraceListResponse) String() string {
 func (*LLMTraceListResponse) ProtoMessage() {}
 
 func (x *LLMTraceListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[24]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2287,7 +2350,7 @@ func (x *LLMTraceListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LLMTraceListResponse.ProtoReflect.Descriptor instead.
 func (*LLMTraceListResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{24}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *LLMTraceListResponse) GetTraces() []*AdminLLMTrace {
@@ -2306,7 +2369,7 @@ type LLMTraceDetailRequest struct {
 
 func (x *LLMTraceDetailRequest) Reset() {
 	*x = LLMTraceDetailRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[25]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2318,7 +2381,7 @@ func (x *LLMTraceDetailRequest) String() string {
 func (*LLMTraceDetailRequest) ProtoMessage() {}
 
 func (x *LLMTraceDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[25]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2331,7 +2394,7 @@ func (x *LLMTraceDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LLMTraceDetailRequest.ProtoReflect.Descriptor instead.
 func (*LLMTraceDetailRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{25}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *LLMTraceDetailRequest) GetTraceId() string {
@@ -2353,7 +2416,7 @@ type LLMTraceDetailResponse struct {
 
 func (x *LLMTraceDetailResponse) Reset() {
 	*x = LLMTraceDetailResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[26]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2365,7 +2428,7 @@ func (x *LLMTraceDetailResponse) String() string {
 func (*LLMTraceDetailResponse) ProtoMessage() {}
 
 func (x *LLMTraceDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[26]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2378,7 +2441,7 @@ func (x *LLMTraceDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LLMTraceDetailResponse.ProtoReflect.Descriptor instead.
 func (*LLMTraceDetailResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{26}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *LLMTraceDetailResponse) GetTrace() *AdminLLMTrace {
@@ -2420,7 +2483,7 @@ type FeedbackListRequest struct {
 
 func (x *FeedbackListRequest) Reset() {
 	*x = FeedbackListRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[27]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2432,7 +2495,7 @@ func (x *FeedbackListRequest) String() string {
 func (*FeedbackListRequest) ProtoMessage() {}
 
 func (x *FeedbackListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[27]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2445,7 +2508,7 @@ func (x *FeedbackListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackListRequest.ProtoReflect.Descriptor instead.
 func (*FeedbackListRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{27}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *FeedbackListRequest) GetStatus() string {
@@ -2478,7 +2541,7 @@ type FeedbackListResponse struct {
 
 func (x *FeedbackListResponse) Reset() {
 	*x = FeedbackListResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[28]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2490,7 +2553,7 @@ func (x *FeedbackListResponse) String() string {
 func (*FeedbackListResponse) ProtoMessage() {}
 
 func (x *FeedbackListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[28]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2503,7 +2566,7 @@ func (x *FeedbackListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackListResponse.ProtoReflect.Descriptor instead.
 func (*FeedbackListResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{28}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *FeedbackListResponse) GetItems() []*AdminFeedback {
@@ -2522,7 +2585,7 @@ type FeedbackDetailRequest struct {
 
 func (x *FeedbackDetailRequest) Reset() {
 	*x = FeedbackDetailRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[29]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2534,7 +2597,7 @@ func (x *FeedbackDetailRequest) String() string {
 func (*FeedbackDetailRequest) ProtoMessage() {}
 
 func (x *FeedbackDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[29]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2547,7 +2610,7 @@ func (x *FeedbackDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackDetailRequest.ProtoReflect.Descriptor instead.
 func (*FeedbackDetailRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{29}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *FeedbackDetailRequest) GetFeedbackId() string {
@@ -2566,7 +2629,7 @@ type FeedbackDetailResponse struct {
 
 func (x *FeedbackDetailResponse) Reset() {
 	*x = FeedbackDetailResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[30]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2578,7 +2641,7 @@ func (x *FeedbackDetailResponse) String() string {
 func (*FeedbackDetailResponse) ProtoMessage() {}
 
 func (x *FeedbackDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[30]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2591,7 +2654,7 @@ func (x *FeedbackDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackDetailResponse.ProtoReflect.Descriptor instead.
 func (*FeedbackDetailResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{30}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *FeedbackDetailResponse) GetFeedback() *AdminFeedback {
@@ -2612,7 +2675,7 @@ type FeedbackUpdateRequest struct {
 
 func (x *FeedbackUpdateRequest) Reset() {
 	*x = FeedbackUpdateRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[31]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2624,7 +2687,7 @@ func (x *FeedbackUpdateRequest) String() string {
 func (*FeedbackUpdateRequest) ProtoMessage() {}
 
 func (x *FeedbackUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[31]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2637,7 +2700,7 @@ func (x *FeedbackUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackUpdateRequest.ProtoReflect.Descriptor instead.
 func (*FeedbackUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{31}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *FeedbackUpdateRequest) GetFeedbackId() string {
@@ -2670,7 +2733,7 @@ type FeedbackUpdateResponse struct {
 
 func (x *FeedbackUpdateResponse) Reset() {
 	*x = FeedbackUpdateResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[32]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2682,7 +2745,7 @@ func (x *FeedbackUpdateResponse) String() string {
 func (*FeedbackUpdateResponse) ProtoMessage() {}
 
 func (x *FeedbackUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[32]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2695,7 +2758,7 @@ func (x *FeedbackUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackUpdateResponse.ProtoReflect.Descriptor instead.
 func (*FeedbackUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{32}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *FeedbackUpdateResponse) GetFeedback() *AdminFeedback {
@@ -2726,7 +2789,7 @@ type FeedbackCreateRequest struct {
 
 func (x *FeedbackCreateRequest) Reset() {
 	*x = FeedbackCreateRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[33]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2738,7 +2801,7 @@ func (x *FeedbackCreateRequest) String() string {
 func (*FeedbackCreateRequest) ProtoMessage() {}
 
 func (x *FeedbackCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[33]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2751,7 +2814,7 @@ func (x *FeedbackCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackCreateRequest.ProtoReflect.Descriptor instead.
 func (*FeedbackCreateRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{33}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *FeedbackCreateRequest) GetUserId() string {
@@ -2830,7 +2893,7 @@ type FeedbackCreateResponse struct {
 
 func (x *FeedbackCreateResponse) Reset() {
 	*x = FeedbackCreateResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[34]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2842,7 +2905,7 @@ func (x *FeedbackCreateResponse) String() string {
 func (*FeedbackCreateResponse) ProtoMessage() {}
 
 func (x *FeedbackCreateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[34]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2855,7 +2918,7 @@ func (x *FeedbackCreateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackCreateResponse.ProtoReflect.Descriptor instead.
 func (*FeedbackCreateResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{34}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *FeedbackCreateResponse) GetFeedbackId() string {
@@ -2890,7 +2953,7 @@ type TaskReportListRequest struct {
 
 func (x *TaskReportListRequest) Reset() {
 	*x = TaskReportListRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[35]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2902,7 +2965,7 @@ func (x *TaskReportListRequest) String() string {
 func (*TaskReportListRequest) ProtoMessage() {}
 
 func (x *TaskReportListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[35]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2915,7 +2978,7 @@ func (x *TaskReportListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskReportListRequest.ProtoReflect.Descriptor instead.
 func (*TaskReportListRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{35}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *TaskReportListRequest) GetOutcome() string {
@@ -2948,7 +3011,7 @@ type TaskReportListResponse struct {
 
 func (x *TaskReportListResponse) Reset() {
 	*x = TaskReportListResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[36]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2960,7 +3023,7 @@ func (x *TaskReportListResponse) String() string {
 func (*TaskReportListResponse) ProtoMessage() {}
 
 func (x *TaskReportListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[36]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2973,7 +3036,7 @@ func (x *TaskReportListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskReportListResponse.ProtoReflect.Descriptor instead.
 func (*TaskReportListResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{36}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *TaskReportListResponse) GetItems() []*AdminTaskReport {
@@ -2992,7 +3055,7 @@ type TaskReportUpsertRequest struct {
 
 func (x *TaskReportUpsertRequest) Reset() {
 	*x = TaskReportUpsertRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[37]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3004,7 +3067,7 @@ func (x *TaskReportUpsertRequest) String() string {
 func (*TaskReportUpsertRequest) ProtoMessage() {}
 
 func (x *TaskReportUpsertRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[37]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3017,7 +3080,7 @@ func (x *TaskReportUpsertRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskReportUpsertRequest.ProtoReflect.Descriptor instead.
 func (*TaskReportUpsertRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{37}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *TaskReportUpsertRequest) GetReport() *AdminTaskReport {
@@ -3036,7 +3099,7 @@ type TaskReportDetailResponse struct {
 
 func (x *TaskReportDetailResponse) Reset() {
 	*x = TaskReportDetailResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[38]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3048,7 +3111,7 @@ func (x *TaskReportDetailResponse) String() string {
 func (*TaskReportDetailResponse) ProtoMessage() {}
 
 func (x *TaskReportDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[38]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3061,7 +3124,7 @@ func (x *TaskReportDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskReportDetailResponse.ProtoReflect.Descriptor instead.
 func (*TaskReportDetailResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{38}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *TaskReportDetailResponse) GetReport() *AdminTaskReport {
@@ -3081,7 +3144,7 @@ type ReplayAgentMessageRequest struct {
 
 func (x *ReplayAgentMessageRequest) Reset() {
 	*x = ReplayAgentMessageRequest{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[39]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3093,7 +3156,7 @@ func (x *ReplayAgentMessageRequest) String() string {
 func (*ReplayAgentMessageRequest) ProtoMessage() {}
 
 func (x *ReplayAgentMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[39]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3106,7 +3169,7 @@ func (x *ReplayAgentMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplayAgentMessageRequest.ProtoReflect.Descriptor instead.
 func (*ReplayAgentMessageRequest) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{39}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ReplayAgentMessageRequest) GetConversationId() string {
@@ -3137,7 +3200,7 @@ type ReplayAgentMessageResponse struct {
 
 func (x *ReplayAgentMessageResponse) Reset() {
 	*x = ReplayAgentMessageResponse{}
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[40]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3149,7 +3212,7 @@ func (x *ReplayAgentMessageResponse) String() string {
 func (*ReplayAgentMessageResponse) ProtoMessage() {}
 
 func (x *ReplayAgentMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_admin_v1_admin_proto_msgTypes[40]
+	mi := &file_proto_admin_v1_admin_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3162,7 +3225,7 @@ func (x *ReplayAgentMessageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplayAgentMessageResponse.ProtoReflect.Descriptor instead.
 func (*ReplayAgentMessageResponse) Descriptor() ([]byte, []int) {
-	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{40}
+	return file_proto_admin_v1_admin_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ReplayAgentMessageResponse) GetConversationId() string {
@@ -3421,11 +3484,15 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\aai_runs\x18\x04 \x01(\x03R\x06aiRuns\x12$\n" +
 	"\x0efailed_ai_runs\x18\x05 \x01(\x03R\ffailedAiRuns\"(\n" +
 	"\x10DashboardRequest\x12\x14\n" +
-	"\x05limit\x18\x01 \x01(\x05R\x05limit\"\xd9\x01\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\">\n" +
+	"\x12DailyNewHumanUsers\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"\xaa\x02\n" +
 	"\x11DashboardResponse\x126\n" +
 	"\x06totals\x18\x01 \x01(\v2\x1e.admin.v1.AdminDashboardTotalsR\x06totals\x12<\n" +
 	"\rrecent_traces\x18\x02 \x03(\v2\x17.admin.v1.AdminLLMTraceR\frecentTraces\x12N\n" +
-	"\x14recent_conversations\x18\x03 \x03(\v2\x1b.admin.v1.AdminConversationR\x13recentConversations\"\xa4\x01\n" +
+	"\x14recent_conversations\x18\x03 \x03(\v2\x1b.admin.v1.AdminConversationR\x13recentConversations\x12O\n" +
+	"\x15daily_new_human_users\x18\x04 \x03(\v2\x1c.admin.v1.DailyNewHumanUsersR\x12dailyNewHumanUsers\"\xa4\x01\n" +
 	"\x1bConversationMessagesRequest\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x19\n" +
 	"\bfrom_seq\x18\x02 \x01(\x03R\afromSeq\x12\x15\n" +
@@ -3558,7 +3625,7 @@ func file_proto_admin_v1_admin_proto_rawDescGZIP() []byte {
 	return file_proto_admin_v1_admin_proto_rawDescData
 }
 
-var file_proto_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_proto_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_proto_admin_v1_admin_proto_goTypes = []any{
 	(*AdminUser)(nil),                    // 0: admin.v1.AdminUser
 	(*AdminMessage)(nil),                 // 1: admin.v1.AdminMessage
@@ -3572,97 +3639,99 @@ var file_proto_admin_v1_admin_proto_goTypes = []any{
 	(*AdminAgentPythonExec)(nil),         // 9: admin.v1.AdminAgentPythonExec
 	(*AdminDashboardTotals)(nil),         // 10: admin.v1.AdminDashboardTotals
 	(*DashboardRequest)(nil),             // 11: admin.v1.DashboardRequest
-	(*DashboardResponse)(nil),            // 12: admin.v1.DashboardResponse
-	(*ConversationMessagesRequest)(nil),  // 13: admin.v1.ConversationMessagesRequest
-	(*ConversationMessagesResponse)(nil), // 14: admin.v1.ConversationMessagesResponse
-	(*UserSearchRequest)(nil),            // 15: admin.v1.UserSearchRequest
-	(*UserSearchResponse)(nil),           // 16: admin.v1.UserSearchResponse
-	(*UserDetailRequest)(nil),            // 17: admin.v1.UserDetailRequest
-	(*UserDetailResponse)(nil),           // 18: admin.v1.UserDetailResponse
-	(*UserFriendsRequest)(nil),           // 19: admin.v1.UserFriendsRequest
-	(*UserFriendsResponse)(nil),          // 20: admin.v1.UserFriendsResponse
-	(*UserConversationsRequest)(nil),     // 21: admin.v1.UserConversationsRequest
-	(*UserConversationsResponse)(nil),    // 22: admin.v1.UserConversationsResponse
-	(*LLMTraceListRequest)(nil),          // 23: admin.v1.LLMTraceListRequest
-	(*LLMTraceListResponse)(nil),         // 24: admin.v1.LLMTraceListResponse
-	(*LLMTraceDetailRequest)(nil),        // 25: admin.v1.LLMTraceDetailRequest
-	(*LLMTraceDetailResponse)(nil),       // 26: admin.v1.LLMTraceDetailResponse
-	(*FeedbackListRequest)(nil),          // 27: admin.v1.FeedbackListRequest
-	(*FeedbackListResponse)(nil),         // 28: admin.v1.FeedbackListResponse
-	(*FeedbackDetailRequest)(nil),        // 29: admin.v1.FeedbackDetailRequest
-	(*FeedbackDetailResponse)(nil),       // 30: admin.v1.FeedbackDetailResponse
-	(*FeedbackUpdateRequest)(nil),        // 31: admin.v1.FeedbackUpdateRequest
-	(*FeedbackUpdateResponse)(nil),       // 32: admin.v1.FeedbackUpdateResponse
-	(*FeedbackCreateRequest)(nil),        // 33: admin.v1.FeedbackCreateRequest
-	(*FeedbackCreateResponse)(nil),       // 34: admin.v1.FeedbackCreateResponse
-	(*TaskReportListRequest)(nil),        // 35: admin.v1.TaskReportListRequest
-	(*TaskReportListResponse)(nil),       // 36: admin.v1.TaskReportListResponse
-	(*TaskReportUpsertRequest)(nil),      // 37: admin.v1.TaskReportUpsertRequest
-	(*TaskReportDetailResponse)(nil),     // 38: admin.v1.TaskReportDetailResponse
-	(*ReplayAgentMessageRequest)(nil),    // 39: admin.v1.ReplayAgentMessageRequest
-	(*ReplayAgentMessageResponse)(nil),   // 40: admin.v1.ReplayAgentMessageResponse
-	(*structpb.Struct)(nil),              // 41: google.protobuf.Struct
+	(*DailyNewHumanUsers)(nil),           // 12: admin.v1.DailyNewHumanUsers
+	(*DashboardResponse)(nil),            // 13: admin.v1.DashboardResponse
+	(*ConversationMessagesRequest)(nil),  // 14: admin.v1.ConversationMessagesRequest
+	(*ConversationMessagesResponse)(nil), // 15: admin.v1.ConversationMessagesResponse
+	(*UserSearchRequest)(nil),            // 16: admin.v1.UserSearchRequest
+	(*UserSearchResponse)(nil),           // 17: admin.v1.UserSearchResponse
+	(*UserDetailRequest)(nil),            // 18: admin.v1.UserDetailRequest
+	(*UserDetailResponse)(nil),           // 19: admin.v1.UserDetailResponse
+	(*UserFriendsRequest)(nil),           // 20: admin.v1.UserFriendsRequest
+	(*UserFriendsResponse)(nil),          // 21: admin.v1.UserFriendsResponse
+	(*UserConversationsRequest)(nil),     // 22: admin.v1.UserConversationsRequest
+	(*UserConversationsResponse)(nil),    // 23: admin.v1.UserConversationsResponse
+	(*LLMTraceListRequest)(nil),          // 24: admin.v1.LLMTraceListRequest
+	(*LLMTraceListResponse)(nil),         // 25: admin.v1.LLMTraceListResponse
+	(*LLMTraceDetailRequest)(nil),        // 26: admin.v1.LLMTraceDetailRequest
+	(*LLMTraceDetailResponse)(nil),       // 27: admin.v1.LLMTraceDetailResponse
+	(*FeedbackListRequest)(nil),          // 28: admin.v1.FeedbackListRequest
+	(*FeedbackListResponse)(nil),         // 29: admin.v1.FeedbackListResponse
+	(*FeedbackDetailRequest)(nil),        // 30: admin.v1.FeedbackDetailRequest
+	(*FeedbackDetailResponse)(nil),       // 31: admin.v1.FeedbackDetailResponse
+	(*FeedbackUpdateRequest)(nil),        // 32: admin.v1.FeedbackUpdateRequest
+	(*FeedbackUpdateResponse)(nil),       // 33: admin.v1.FeedbackUpdateResponse
+	(*FeedbackCreateRequest)(nil),        // 34: admin.v1.FeedbackCreateRequest
+	(*FeedbackCreateResponse)(nil),       // 35: admin.v1.FeedbackCreateResponse
+	(*TaskReportListRequest)(nil),        // 36: admin.v1.TaskReportListRequest
+	(*TaskReportListResponse)(nil),       // 37: admin.v1.TaskReportListResponse
+	(*TaskReportUpsertRequest)(nil),      // 38: admin.v1.TaskReportUpsertRequest
+	(*TaskReportDetailResponse)(nil),     // 39: admin.v1.TaskReportDetailResponse
+	(*ReplayAgentMessageRequest)(nil),    // 40: admin.v1.ReplayAgentMessageRequest
+	(*ReplayAgentMessageResponse)(nil),   // 41: admin.v1.ReplayAgentMessageResponse
+	(*structpb.Struct)(nil),              // 42: google.protobuf.Struct
 }
 var file_proto_admin_v1_admin_proto_depIdxs = []int32{
 	1,  // 0: admin.v1.AdminConversation.last_message:type_name -> admin.v1.AdminMessage
 	0,  // 1: admin.v1.AdminFriend.friend:type_name -> admin.v1.AdminUser
-	41, // 2: admin.v1.AdminFeedback.client_meta:type_name -> google.protobuf.Struct
+	42, // 2: admin.v1.AdminFeedback.client_meta:type_name -> google.protobuf.Struct
 	10, // 3: admin.v1.DashboardResponse.totals:type_name -> admin.v1.AdminDashboardTotals
 	6,  // 4: admin.v1.DashboardResponse.recent_traces:type_name -> admin.v1.AdminLLMTrace
 	2,  // 5: admin.v1.DashboardResponse.recent_conversations:type_name -> admin.v1.AdminConversation
-	1,  // 6: admin.v1.ConversationMessagesResponse.messages:type_name -> admin.v1.AdminMessage
-	0,  // 7: admin.v1.UserSearchResponse.users:type_name -> admin.v1.AdminUser
-	0,  // 8: admin.v1.UserDetailResponse.user:type_name -> admin.v1.AdminUser
-	3,  // 9: admin.v1.UserFriendsResponse.friends:type_name -> admin.v1.AdminFriend
-	2,  // 10: admin.v1.UserConversationsResponse.conversations:type_name -> admin.v1.AdminConversation
-	6,  // 11: admin.v1.LLMTraceListResponse.traces:type_name -> admin.v1.AdminLLMTrace
-	6,  // 12: admin.v1.LLMTraceDetailResponse.trace:type_name -> admin.v1.AdminLLMTrace
-	7,  // 13: admin.v1.LLMTraceDetailResponse.tool_calls:type_name -> admin.v1.AdminAgentToolCall
-	8,  // 14: admin.v1.LLMTraceDetailResponse.file_reads:type_name -> admin.v1.AdminAgentFileRead
-	9,  // 15: admin.v1.LLMTraceDetailResponse.python_execs:type_name -> admin.v1.AdminAgentPythonExec
-	4,  // 16: admin.v1.FeedbackListResponse.items:type_name -> admin.v1.AdminFeedback
-	4,  // 17: admin.v1.FeedbackDetailResponse.feedback:type_name -> admin.v1.AdminFeedback
-	4,  // 18: admin.v1.FeedbackUpdateResponse.feedback:type_name -> admin.v1.AdminFeedback
-	41, // 19: admin.v1.FeedbackCreateRequest.client_meta:type_name -> google.protobuf.Struct
-	5,  // 20: admin.v1.TaskReportListResponse.items:type_name -> admin.v1.AdminTaskReport
-	5,  // 21: admin.v1.TaskReportUpsertRequest.report:type_name -> admin.v1.AdminTaskReport
-	5,  // 22: admin.v1.TaskReportDetailResponse.report:type_name -> admin.v1.AdminTaskReport
-	1,  // 23: admin.v1.ReplayAgentMessageResponse.message:type_name -> admin.v1.AdminMessage
-	11, // 24: admin.v1.Admin.GetDashboard:input_type -> admin.v1.DashboardRequest
-	13, // 25: admin.v1.Admin.GetConversationMessages:input_type -> admin.v1.ConversationMessagesRequest
-	15, // 26: admin.v1.Admin.SearchUsers:input_type -> admin.v1.UserSearchRequest
-	17, // 27: admin.v1.Admin.GetUserDetail:input_type -> admin.v1.UserDetailRequest
-	19, // 28: admin.v1.Admin.GetUserFriends:input_type -> admin.v1.UserFriendsRequest
-	21, // 29: admin.v1.Admin.GetUserConversations:input_type -> admin.v1.UserConversationsRequest
-	23, // 30: admin.v1.Admin.ListLLMTraces:input_type -> admin.v1.LLMTraceListRequest
-	25, // 31: admin.v1.Admin.GetLLMTraceDetail:input_type -> admin.v1.LLMTraceDetailRequest
-	27, // 32: admin.v1.Admin.ListFeedback:input_type -> admin.v1.FeedbackListRequest
-	29, // 33: admin.v1.Admin.GetFeedback:input_type -> admin.v1.FeedbackDetailRequest
-	31, // 34: admin.v1.Admin.UpdateFeedback:input_type -> admin.v1.FeedbackUpdateRequest
-	33, // 35: admin.v1.Admin.CreateFeedback:input_type -> admin.v1.FeedbackCreateRequest
-	35, // 36: admin.v1.Admin.ListTaskReports:input_type -> admin.v1.TaskReportListRequest
-	37, // 37: admin.v1.Admin.UpsertTaskReport:input_type -> admin.v1.TaskReportUpsertRequest
-	39, // 38: admin.v1.Admin.ReplayAgentMessage:input_type -> admin.v1.ReplayAgentMessageRequest
-	12, // 39: admin.v1.Admin.GetDashboard:output_type -> admin.v1.DashboardResponse
-	14, // 40: admin.v1.Admin.GetConversationMessages:output_type -> admin.v1.ConversationMessagesResponse
-	16, // 41: admin.v1.Admin.SearchUsers:output_type -> admin.v1.UserSearchResponse
-	18, // 42: admin.v1.Admin.GetUserDetail:output_type -> admin.v1.UserDetailResponse
-	20, // 43: admin.v1.Admin.GetUserFriends:output_type -> admin.v1.UserFriendsResponse
-	22, // 44: admin.v1.Admin.GetUserConversations:output_type -> admin.v1.UserConversationsResponse
-	24, // 45: admin.v1.Admin.ListLLMTraces:output_type -> admin.v1.LLMTraceListResponse
-	26, // 46: admin.v1.Admin.GetLLMTraceDetail:output_type -> admin.v1.LLMTraceDetailResponse
-	28, // 47: admin.v1.Admin.ListFeedback:output_type -> admin.v1.FeedbackListResponse
-	30, // 48: admin.v1.Admin.GetFeedback:output_type -> admin.v1.FeedbackDetailResponse
-	32, // 49: admin.v1.Admin.UpdateFeedback:output_type -> admin.v1.FeedbackUpdateResponse
-	34, // 50: admin.v1.Admin.CreateFeedback:output_type -> admin.v1.FeedbackCreateResponse
-	36, // 51: admin.v1.Admin.ListTaskReports:output_type -> admin.v1.TaskReportListResponse
-	38, // 52: admin.v1.Admin.UpsertTaskReport:output_type -> admin.v1.TaskReportDetailResponse
-	40, // 53: admin.v1.Admin.ReplayAgentMessage:output_type -> admin.v1.ReplayAgentMessageResponse
-	39, // [39:54] is the sub-list for method output_type
-	24, // [24:39] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	12, // 6: admin.v1.DashboardResponse.daily_new_human_users:type_name -> admin.v1.DailyNewHumanUsers
+	1,  // 7: admin.v1.ConversationMessagesResponse.messages:type_name -> admin.v1.AdminMessage
+	0,  // 8: admin.v1.UserSearchResponse.users:type_name -> admin.v1.AdminUser
+	0,  // 9: admin.v1.UserDetailResponse.user:type_name -> admin.v1.AdminUser
+	3,  // 10: admin.v1.UserFriendsResponse.friends:type_name -> admin.v1.AdminFriend
+	2,  // 11: admin.v1.UserConversationsResponse.conversations:type_name -> admin.v1.AdminConversation
+	6,  // 12: admin.v1.LLMTraceListResponse.traces:type_name -> admin.v1.AdminLLMTrace
+	6,  // 13: admin.v1.LLMTraceDetailResponse.trace:type_name -> admin.v1.AdminLLMTrace
+	7,  // 14: admin.v1.LLMTraceDetailResponse.tool_calls:type_name -> admin.v1.AdminAgentToolCall
+	8,  // 15: admin.v1.LLMTraceDetailResponse.file_reads:type_name -> admin.v1.AdminAgentFileRead
+	9,  // 16: admin.v1.LLMTraceDetailResponse.python_execs:type_name -> admin.v1.AdminAgentPythonExec
+	4,  // 17: admin.v1.FeedbackListResponse.items:type_name -> admin.v1.AdminFeedback
+	4,  // 18: admin.v1.FeedbackDetailResponse.feedback:type_name -> admin.v1.AdminFeedback
+	4,  // 19: admin.v1.FeedbackUpdateResponse.feedback:type_name -> admin.v1.AdminFeedback
+	42, // 20: admin.v1.FeedbackCreateRequest.client_meta:type_name -> google.protobuf.Struct
+	5,  // 21: admin.v1.TaskReportListResponse.items:type_name -> admin.v1.AdminTaskReport
+	5,  // 22: admin.v1.TaskReportUpsertRequest.report:type_name -> admin.v1.AdminTaskReport
+	5,  // 23: admin.v1.TaskReportDetailResponse.report:type_name -> admin.v1.AdminTaskReport
+	1,  // 24: admin.v1.ReplayAgentMessageResponse.message:type_name -> admin.v1.AdminMessage
+	11, // 25: admin.v1.Admin.GetDashboard:input_type -> admin.v1.DashboardRequest
+	14, // 26: admin.v1.Admin.GetConversationMessages:input_type -> admin.v1.ConversationMessagesRequest
+	16, // 27: admin.v1.Admin.SearchUsers:input_type -> admin.v1.UserSearchRequest
+	18, // 28: admin.v1.Admin.GetUserDetail:input_type -> admin.v1.UserDetailRequest
+	20, // 29: admin.v1.Admin.GetUserFriends:input_type -> admin.v1.UserFriendsRequest
+	22, // 30: admin.v1.Admin.GetUserConversations:input_type -> admin.v1.UserConversationsRequest
+	24, // 31: admin.v1.Admin.ListLLMTraces:input_type -> admin.v1.LLMTraceListRequest
+	26, // 32: admin.v1.Admin.GetLLMTraceDetail:input_type -> admin.v1.LLMTraceDetailRequest
+	28, // 33: admin.v1.Admin.ListFeedback:input_type -> admin.v1.FeedbackListRequest
+	30, // 34: admin.v1.Admin.GetFeedback:input_type -> admin.v1.FeedbackDetailRequest
+	32, // 35: admin.v1.Admin.UpdateFeedback:input_type -> admin.v1.FeedbackUpdateRequest
+	34, // 36: admin.v1.Admin.CreateFeedback:input_type -> admin.v1.FeedbackCreateRequest
+	36, // 37: admin.v1.Admin.ListTaskReports:input_type -> admin.v1.TaskReportListRequest
+	38, // 38: admin.v1.Admin.UpsertTaskReport:input_type -> admin.v1.TaskReportUpsertRequest
+	40, // 39: admin.v1.Admin.ReplayAgentMessage:input_type -> admin.v1.ReplayAgentMessageRequest
+	13, // 40: admin.v1.Admin.GetDashboard:output_type -> admin.v1.DashboardResponse
+	15, // 41: admin.v1.Admin.GetConversationMessages:output_type -> admin.v1.ConversationMessagesResponse
+	17, // 42: admin.v1.Admin.SearchUsers:output_type -> admin.v1.UserSearchResponse
+	19, // 43: admin.v1.Admin.GetUserDetail:output_type -> admin.v1.UserDetailResponse
+	21, // 44: admin.v1.Admin.GetUserFriends:output_type -> admin.v1.UserFriendsResponse
+	23, // 45: admin.v1.Admin.GetUserConversations:output_type -> admin.v1.UserConversationsResponse
+	25, // 46: admin.v1.Admin.ListLLMTraces:output_type -> admin.v1.LLMTraceListResponse
+	27, // 47: admin.v1.Admin.GetLLMTraceDetail:output_type -> admin.v1.LLMTraceDetailResponse
+	29, // 48: admin.v1.Admin.ListFeedback:output_type -> admin.v1.FeedbackListResponse
+	31, // 49: admin.v1.Admin.GetFeedback:output_type -> admin.v1.FeedbackDetailResponse
+	33, // 50: admin.v1.Admin.UpdateFeedback:output_type -> admin.v1.FeedbackUpdateResponse
+	35, // 51: admin.v1.Admin.CreateFeedback:output_type -> admin.v1.FeedbackCreateResponse
+	37, // 52: admin.v1.Admin.ListTaskReports:output_type -> admin.v1.TaskReportListResponse
+	39, // 53: admin.v1.Admin.UpsertTaskReport:output_type -> admin.v1.TaskReportDetailResponse
+	41, // 54: admin.v1.Admin.ReplayAgentMessage:output_type -> admin.v1.ReplayAgentMessageResponse
+	40, // [40:55] is the sub-list for method output_type
+	25, // [25:40] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_proto_admin_v1_admin_proto_init() }
@@ -3676,7 +3745,7 @@ func file_proto_admin_v1_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_admin_v1_admin_proto_rawDesc), len(file_proto_admin_v1_admin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   41,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1149,6 +1149,158 @@ func (x *CountAccountsResponse) GetCount() int64 {
 	return 0
 }
 
+type GetAccountStatsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 统计最近多少天（含今天）；0 使用默认 30，上限 90。
+	Days          int32 `protobuf:"varint,1,opt,name=days,proto3" json:"days,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAccountStatsRequest) Reset() {
+	*x = GetAccountStatsRequest{}
+	mi := &file_proto_user_v1_user_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAccountStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAccountStatsRequest) ProtoMessage() {}
+
+func (x *GetAccountStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_v1_user_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAccountStatsRequest.ProtoReflect.Descriptor instead.
+func (*GetAccountStatsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetAccountStatsRequest) GetDays() int32 {
+	if x != nil {
+		return x.Days
+	}
+	return 0
+}
+
+type DailyNewHumanAccounts struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Asia/Shanghai 自然日，格式 YYYY-MM-DD。
+	Date          string `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	Count         int64  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DailyNewHumanAccounts) Reset() {
+	*x = DailyNewHumanAccounts{}
+	mi := &file_proto_user_v1_user_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DailyNewHumanAccounts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DailyNewHumanAccounts) ProtoMessage() {}
+
+func (x *DailyNewHumanAccounts) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_v1_user_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DailyNewHumanAccounts.ProtoReflect.Descriptor instead.
+func (*DailyNewHumanAccounts) Descriptor() ([]byte, []int) {
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *DailyNewHumanAccounts) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *DailyNewHumanAccounts) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type GetAccountStatsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 全部 human 账号数（admin/user/test；不含 agent）。
+	HumanTotal int64 `protobuf:"varint,1,opt,name=human_total,json=humanTotal,proto3" json:"human_total,omitempty"`
+	// 按日期升序、连续且含零值；
+	DailyNewHumans []*DailyNewHumanAccounts `protobuf:"bytes,2,rep,name=daily_new_humans,json=dailyNewHumans,proto3" json:"daily_new_humans,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetAccountStatsResponse) Reset() {
+	*x = GetAccountStatsResponse{}
+	mi := &file_proto_user_v1_user_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAccountStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAccountStatsResponse) ProtoMessage() {}
+
+func (x *GetAccountStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_v1_user_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAccountStatsResponse.ProtoReflect.Descriptor instead.
+func (*GetAccountStatsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *GetAccountStatsResponse) GetHumanTotal() int64 {
+	if x != nil {
+		return x.HumanTotal
+	}
+	return 0
+}
+
+func (x *GetAccountStatsResponse) GetDailyNewHumans() []*DailyNewHumanAccounts {
+	if x != nil {
+		return x.DailyNewHumans
+	}
+	return nil
+}
+
 type UpdateUserProfileRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -1163,7 +1315,7 @@ type UpdateUserProfileRequest struct {
 
 func (x *UpdateUserProfileRequest) Reset() {
 	*x = UpdateUserProfileRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[19]
+	mi := &file_proto_user_v1_user_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1175,7 +1327,7 @@ func (x *UpdateUserProfileRequest) String() string {
 func (*UpdateUserProfileRequest) ProtoMessage() {}
 
 func (x *UpdateUserProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[19]
+	mi := &file_proto_user_v1_user_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1188,7 +1340,7 @@ func (x *UpdateUserProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdateUserProfileRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{19}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *UpdateUserProfileRequest) GetUserId() string {
@@ -1246,7 +1398,7 @@ type UpdateUserAvatarRequest struct {
 
 func (x *UpdateUserAvatarRequest) Reset() {
 	*x = UpdateUserAvatarRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[20]
+	mi := &file_proto_user_v1_user_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1258,7 +1410,7 @@ func (x *UpdateUserAvatarRequest) String() string {
 func (*UpdateUserAvatarRequest) ProtoMessage() {}
 
 func (x *UpdateUserAvatarRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[20]
+	mi := &file_proto_user_v1_user_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1271,7 +1423,7 @@ func (x *UpdateUserAvatarRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserAvatarRequest.ProtoReflect.Descriptor instead.
 func (*UpdateUserAvatarRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{20}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *UpdateUserAvatarRequest) GetUserId() string {
@@ -1297,7 +1449,7 @@ type UserResponse struct {
 
 func (x *UserResponse) Reset() {
 	*x = UserResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[21]
+	mi := &file_proto_user_v1_user_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1309,7 +1461,7 @@ func (x *UserResponse) String() string {
 func (*UserResponse) ProtoMessage() {}
 
 func (x *UserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[21]
+	mi := &file_proto_user_v1_user_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1322,7 +1474,7 @@ func (x *UserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserResponse.ProtoReflect.Descriptor instead.
 func (*UserResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{21}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *UserResponse) GetUser() *UserEntity {
@@ -1347,7 +1499,7 @@ type CreateTestAccountRequest struct {
 
 func (x *CreateTestAccountRequest) Reset() {
 	*x = CreateTestAccountRequest{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[22]
+	mi := &file_proto_user_v1_user_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1359,7 +1511,7 @@ func (x *CreateTestAccountRequest) String() string {
 func (*CreateTestAccountRequest) ProtoMessage() {}
 
 func (x *CreateTestAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[22]
+	mi := &file_proto_user_v1_user_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1372,7 +1524,7 @@ func (x *CreateTestAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTestAccountRequest.ProtoReflect.Descriptor instead.
 func (*CreateTestAccountRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{22}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{25}
 }
 
 // Deprecated: Marked as deprecated in proto/user/v1/user.proto.
@@ -1407,7 +1559,7 @@ type CreateTestAccountResponse struct {
 
 func (x *CreateTestAccountResponse) Reset() {
 	*x = CreateTestAccountResponse{}
-	mi := &file_proto_user_v1_user_proto_msgTypes[23]
+	mi := &file_proto_user_v1_user_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +1571,7 @@ func (x *CreateTestAccountResponse) String() string {
 func (*CreateTestAccountResponse) ProtoMessage() {}
 
 func (x *CreateTestAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_v1_user_proto_msgTypes[23]
+	mi := &file_proto_user_v1_user_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,7 +1584,7 @@ func (x *CreateTestAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTestAccountResponse.ProtoReflect.Descriptor instead.
 func (*CreateTestAccountResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{23}
+	return file_proto_user_v1_user_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateTestAccountResponse) GetUser() *UserEntity {
@@ -1547,7 +1699,16 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\x05users\x18\x01 \x03(\v2\x13.user.v1.UserEntityR\x05users\"\x16\n" +
 	"\x14CountAccountsRequest\"-\n" +
 	"\x15CountAccountsResponse\x12\x14\n" +
-	"\x05count\x18\x01 \x01(\x03R\x05count\"\x91\x02\n" +
+	"\x05count\x18\x01 \x01(\x03R\x05count\",\n" +
+	"\x16GetAccountStatsRequest\x12\x12\n" +
+	"\x04days\x18\x01 \x01(\x05R\x04days\"A\n" +
+	"\x15DailyNewHumanAccounts\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"\x84\x01\n" +
+	"\x17GetAccountStatsResponse\x12\x1f\n" +
+	"\vhuman_total\x18\x01 \x01(\x03R\n" +
+	"humanTotal\x12H\n" +
+	"\x10daily_new_humans\x18\x02 \x03(\v2\x1e.user.v1.DailyNewHumanAccountsR\x0edailyNewHumans\"\x91\x02\n" +
 	"\x18UpdateUserProfileRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12&\n" +
 	"\fdisplay_name\x18\x02 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12\x17\n" +
@@ -1574,7 +1735,8 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\x05email\x18\x03 \x01(\tR\x05email\"k\n" +
 	"\x19CreateTestAccountResponse\x12'\n" +
 	"\x04user\x18\x01 \x01(\v2\x13.user.v1.UserEntityR\x04user\x12%\n" +
-	"\x0ealready_exists\x18\x02 \x01(\bR\ralreadyExists2\xe3\t\n" +
+	"\x0ealready_exists\x18\x02 \x01(\bR\ralreadyExists2\xb9\n" +
+	"\n" +
 	"\x04User\x12?\n" +
 	"\n" +
 	"CreateUser\x12\x1a.user.v1.CreateUserRequest\x1a\x15.user.v1.UserResponse\x12L\n" +
@@ -1588,7 +1750,8 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\vGetUserByID\x12\x1b.user.v1.GetUserByIDRequest\x1a\x15.user.v1.UserResponse\x12N\n" +
 	"\rGetUsersByIDs\x12\x1d.user.v1.GetUsersByIDsRequest\x1a\x1e.user.v1.GetUsersByIDsResponse\x12Q\n" +
 	"\x0eSearchAccounts\x12\x1e.user.v1.SearchAccountsRequest\x1a\x1f.user.v1.SearchAccountsResponse\x12N\n" +
-	"\rCountAccounts\x12\x1d.user.v1.CountAccountsRequest\x1a\x1e.user.v1.CountAccountsResponse\x12M\n" +
+	"\rCountAccounts\x12\x1d.user.v1.CountAccountsRequest\x1a\x1e.user.v1.CountAccountsResponse\x12T\n" +
+	"\x0fGetAccountStats\x12\x1f.user.v1.GetAccountStatsRequest\x1a .user.v1.GetAccountStatsResponse\x12M\n" +
 	"\x11UpdateUserProfile\x12!.user.v1.UpdateUserProfileRequest\x1a\x15.user.v1.UserResponse\x12K\n" +
 	"\x10UpdateUserAvatar\x12 .user.v1.UpdateUserAvatarRequest\x1a\x15.user.v1.UserResponse\x12Z\n" +
 	"\x11CreateTestAccount\x12!.user.v1.CreateTestAccountRequest\x1a\".user.v1.CreateTestAccountResponseB7Z5github.com/wujunhui99/agents_im_protocol/user/v1;userb\x06proto3"
@@ -1605,7 +1768,7 @@ func file_proto_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_v1_user_proto_rawDescData
 }
 
-var file_proto_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_proto_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_proto_user_v1_user_proto_goTypes = []any{
 	(*UserEntity)(nil),                     // 0: user.v1.UserEntity
 	(*CreateUserRequest)(nil),              // 1: user.v1.CreateUserRequest
@@ -1626,54 +1789,60 @@ var file_proto_user_v1_user_proto_goTypes = []any{
 	(*SearchAccountsResponse)(nil),         // 16: user.v1.SearchAccountsResponse
 	(*CountAccountsRequest)(nil),           // 17: user.v1.CountAccountsRequest
 	(*CountAccountsResponse)(nil),          // 18: user.v1.CountAccountsResponse
-	(*UpdateUserProfileRequest)(nil),       // 19: user.v1.UpdateUserProfileRequest
-	(*UpdateUserAvatarRequest)(nil),        // 20: user.v1.UpdateUserAvatarRequest
-	(*UserResponse)(nil),                   // 21: user.v1.UserResponse
-	(*CreateTestAccountRequest)(nil),       // 22: user.v1.CreateTestAccountRequest
-	(*CreateTestAccountResponse)(nil),      // 23: user.v1.CreateTestAccountResponse
-	nil,                                    // 24: user.v1.CreateUserRequest.MetadataEntry
+	(*GetAccountStatsRequest)(nil),         // 19: user.v1.GetAccountStatsRequest
+	(*DailyNewHumanAccounts)(nil),          // 20: user.v1.DailyNewHumanAccounts
+	(*GetAccountStatsResponse)(nil),        // 21: user.v1.GetAccountStatsResponse
+	(*UpdateUserProfileRequest)(nil),       // 22: user.v1.UpdateUserProfileRequest
+	(*UpdateUserAvatarRequest)(nil),        // 23: user.v1.UpdateUserAvatarRequest
+	(*UserResponse)(nil),                   // 24: user.v1.UserResponse
+	(*CreateTestAccountRequest)(nil),       // 25: user.v1.CreateTestAccountRequest
+	(*CreateTestAccountResponse)(nil),      // 26: user.v1.CreateTestAccountResponse
+	nil,                                    // 27: user.v1.CreateUserRequest.MetadataEntry
 }
 var file_proto_user_v1_user_proto_depIdxs = []int32{
-	24, // 0: user.v1.CreateUserRequest.metadata:type_name -> user.v1.CreateUserRequest.MetadataEntry
+	27, // 0: user.v1.CreateUserRequest.metadata:type_name -> user.v1.CreateUserRequest.MetadataEntry
 	0,  // 1: user.v1.GetUsersByIDsResponse.users:type_name -> user.v1.UserEntity
 	0,  // 2: user.v1.SearchAccountsResponse.users:type_name -> user.v1.UserEntity
-	0,  // 3: user.v1.UserResponse.user:type_name -> user.v1.UserEntity
-	0,  // 4: user.v1.CreateTestAccountResponse.user:type_name -> user.v1.UserEntity
-	1,  // 5: user.v1.User.CreateUser:input_type -> user.v1.CreateUserRequest
-	2,  // 6: user.v1.User.GetUserByEmail:input_type -> user.v1.GetUserByEmailRequest
-	8,  // 7: user.v1.User.ExistsByEmail:input_type -> user.v1.ExistsByEmailRequest
-	3,  // 8: user.v1.User.GetAccountByEmail:input_type -> user.v1.GetAccountByEmailRequest
-	4,  // 9: user.v1.User.ExistsAccountByEmail:input_type -> user.v1.ExistsAccountByEmailRequest
-	6,  // 10: user.v1.User.SetAccountEmailVerified:input_type -> user.v1.SetAccountEmailVerifiedRequest
-	7,  // 11: user.v1.User.GetUserByIdentifier:input_type -> user.v1.GetUserByIdentifierRequest
-	10, // 12: user.v1.User.ExistsByIdentifier:input_type -> user.v1.ExistsByIdentifierRequest
-	12, // 13: user.v1.User.GetUserByID:input_type -> user.v1.GetUserByIDRequest
-	13, // 14: user.v1.User.GetUsersByIDs:input_type -> user.v1.GetUsersByIDsRequest
-	15, // 15: user.v1.User.SearchAccounts:input_type -> user.v1.SearchAccountsRequest
-	17, // 16: user.v1.User.CountAccounts:input_type -> user.v1.CountAccountsRequest
-	19, // 17: user.v1.User.UpdateUserProfile:input_type -> user.v1.UpdateUserProfileRequest
-	20, // 18: user.v1.User.UpdateUserAvatar:input_type -> user.v1.UpdateUserAvatarRequest
-	22, // 19: user.v1.User.CreateTestAccount:input_type -> user.v1.CreateTestAccountRequest
-	21, // 20: user.v1.User.CreateUser:output_type -> user.v1.UserResponse
-	21, // 21: user.v1.User.GetUserByEmail:output_type -> user.v1.UserResponse
-	9,  // 22: user.v1.User.ExistsByEmail:output_type -> user.v1.ExistsByEmailResponse
-	21, // 23: user.v1.User.GetAccountByEmail:output_type -> user.v1.UserResponse
-	5,  // 24: user.v1.User.ExistsAccountByEmail:output_type -> user.v1.ExistsAccountByEmailResponse
-	21, // 25: user.v1.User.SetAccountEmailVerified:output_type -> user.v1.UserResponse
-	21, // 26: user.v1.User.GetUserByIdentifier:output_type -> user.v1.UserResponse
-	11, // 27: user.v1.User.ExistsByIdentifier:output_type -> user.v1.ExistsByIdentifierResponse
-	21, // 28: user.v1.User.GetUserByID:output_type -> user.v1.UserResponse
-	14, // 29: user.v1.User.GetUsersByIDs:output_type -> user.v1.GetUsersByIDsResponse
-	16, // 30: user.v1.User.SearchAccounts:output_type -> user.v1.SearchAccountsResponse
-	18, // 31: user.v1.User.CountAccounts:output_type -> user.v1.CountAccountsResponse
-	21, // 32: user.v1.User.UpdateUserProfile:output_type -> user.v1.UserResponse
-	21, // 33: user.v1.User.UpdateUserAvatar:output_type -> user.v1.UserResponse
-	23, // 34: user.v1.User.CreateTestAccount:output_type -> user.v1.CreateTestAccountResponse
-	20, // [20:35] is the sub-list for method output_type
-	5,  // [5:20] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	20, // 3: user.v1.GetAccountStatsResponse.daily_new_humans:type_name -> user.v1.DailyNewHumanAccounts
+	0,  // 4: user.v1.UserResponse.user:type_name -> user.v1.UserEntity
+	0,  // 5: user.v1.CreateTestAccountResponse.user:type_name -> user.v1.UserEntity
+	1,  // 6: user.v1.User.CreateUser:input_type -> user.v1.CreateUserRequest
+	2,  // 7: user.v1.User.GetUserByEmail:input_type -> user.v1.GetUserByEmailRequest
+	8,  // 8: user.v1.User.ExistsByEmail:input_type -> user.v1.ExistsByEmailRequest
+	3,  // 9: user.v1.User.GetAccountByEmail:input_type -> user.v1.GetAccountByEmailRequest
+	4,  // 10: user.v1.User.ExistsAccountByEmail:input_type -> user.v1.ExistsAccountByEmailRequest
+	6,  // 11: user.v1.User.SetAccountEmailVerified:input_type -> user.v1.SetAccountEmailVerifiedRequest
+	7,  // 12: user.v1.User.GetUserByIdentifier:input_type -> user.v1.GetUserByIdentifierRequest
+	10, // 13: user.v1.User.ExistsByIdentifier:input_type -> user.v1.ExistsByIdentifierRequest
+	12, // 14: user.v1.User.GetUserByID:input_type -> user.v1.GetUserByIDRequest
+	13, // 15: user.v1.User.GetUsersByIDs:input_type -> user.v1.GetUsersByIDsRequest
+	15, // 16: user.v1.User.SearchAccounts:input_type -> user.v1.SearchAccountsRequest
+	17, // 17: user.v1.User.CountAccounts:input_type -> user.v1.CountAccountsRequest
+	19, // 18: user.v1.User.GetAccountStats:input_type -> user.v1.GetAccountStatsRequest
+	22, // 19: user.v1.User.UpdateUserProfile:input_type -> user.v1.UpdateUserProfileRequest
+	23, // 20: user.v1.User.UpdateUserAvatar:input_type -> user.v1.UpdateUserAvatarRequest
+	25, // 21: user.v1.User.CreateTestAccount:input_type -> user.v1.CreateTestAccountRequest
+	24, // 22: user.v1.User.CreateUser:output_type -> user.v1.UserResponse
+	24, // 23: user.v1.User.GetUserByEmail:output_type -> user.v1.UserResponse
+	9,  // 24: user.v1.User.ExistsByEmail:output_type -> user.v1.ExistsByEmailResponse
+	24, // 25: user.v1.User.GetAccountByEmail:output_type -> user.v1.UserResponse
+	5,  // 26: user.v1.User.ExistsAccountByEmail:output_type -> user.v1.ExistsAccountByEmailResponse
+	24, // 27: user.v1.User.SetAccountEmailVerified:output_type -> user.v1.UserResponse
+	24, // 28: user.v1.User.GetUserByIdentifier:output_type -> user.v1.UserResponse
+	11, // 29: user.v1.User.ExistsByIdentifier:output_type -> user.v1.ExistsByIdentifierResponse
+	24, // 30: user.v1.User.GetUserByID:output_type -> user.v1.UserResponse
+	14, // 31: user.v1.User.GetUsersByIDs:output_type -> user.v1.GetUsersByIDsResponse
+	16, // 32: user.v1.User.SearchAccounts:output_type -> user.v1.SearchAccountsResponse
+	18, // 33: user.v1.User.CountAccounts:output_type -> user.v1.CountAccountsResponse
+	21, // 34: user.v1.User.GetAccountStats:output_type -> user.v1.GetAccountStatsResponse
+	24, // 35: user.v1.User.UpdateUserProfile:output_type -> user.v1.UserResponse
+	24, // 36: user.v1.User.UpdateUserAvatar:output_type -> user.v1.UserResponse
+	26, // 37: user.v1.User.CreateTestAccount:output_type -> user.v1.CreateTestAccountResponse
+	22, // [22:38] is the sub-list for method output_type
+	6,  // [6:22] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_proto_user_v1_user_proto_init() }
@@ -1681,14 +1850,14 @@ func file_proto_user_v1_user_proto_init() {
 	if File_proto_user_v1_user_proto != nil {
 		return
 	}
-	file_proto_user_v1_user_proto_msgTypes[19].OneofWrappers = []any{}
+	file_proto_user_v1_user_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_v1_user_proto_rawDesc), len(file_proto_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   25,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

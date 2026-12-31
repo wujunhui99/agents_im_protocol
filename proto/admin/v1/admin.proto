@@ -202,6 +202,7 @@ message AdminAgentPythonExec {
 }
 
 message AdminDashboardTotals {
+  // human 账号总数（admin/user/test；不含 agent）。
   int64 users = 1;
   int64 conversations = 2;
   int64 messages = 3;
@@ -213,10 +214,18 @@ message DashboardRequest {
   int32 limit = 1;
 }
 
+message DailyNewHumanUsers {
+  // Asia/Shanghai 自然日，格式 YYYY-MM-DD。
+  string date = 1;
+  int64 count = 2;
+}
+
 message DashboardResponse {
   AdminDashboardTotals totals = 1;
   repeated AdminLLMTrace recent_traces = 2;
   repeated AdminConversation recent_conversations = 3;
+  // 最近 30 天每个自然日新增的 human 账号（排除 agent），日期升序、含零值。
+  repeated DailyNewHumanUsers daily_new_human_users = 4;
 }
 
 message ConversationMessagesRequest {

@@ -42,6 +42,9 @@ service User {
   rpc SearchAccounts(SearchAccountsRequest) returns (SearchAccountsResponse);
   // CountAccounts 统计账号总数（管理后台 dashboard 用）。
   rpc CountAccounts(CountAccountsRequest) returns (CountAccountsResponse);
+  // GetAccountStats 返回管理后台 dashboard 的 human 账号统计：总量 + 按
+  // Asia/Shanghai 自然日聚合的最近 N 天新增 human 账号（account_type != agent）。
+  rpc GetAccountStats(GetAccountStatsRequest) returns (GetAccountStatsResponse);
   rpc UpdateUserProfile(UpdateUserProfileRequest) returns (UserResponse);
   rpc UpdateUserAvatar(UpdateUserAvatarRequest) returns (UserResponse);
   // CreateTestAccount 创建管理后台用的测试账户（account_type=test）。
@@ -173,6 +176,24 @@ message CountAccountsRequest {}
 
 message CountAccountsResponse {
   int64 count = 1;
+}
+
+message GetAccountStatsRequest {
+  // 统计最近多少天（含今天）；0 使用默认 30，上限 90。
+  int32 days = 1;
+}
+
+message DailyNewHumanAccounts {
+  // Asia/Shanghai 自然日，格式 YYYY-MM-DD。
+  string date = 1;
+  int64 count = 2;
+}
+
+message GetAccountStatsResponse {
+  // 全部 human 账号数（admin/user/test；不含 agent）。
+  int64 human_total = 1;
+  // 按日期升序、连续且含零值；
+  repeated DailyNewHumanAccounts daily_new_humans = 2;
 }
 
 message UpdateUserProfileRequest {
