@@ -47,6 +47,9 @@ message MediaObject {
   string status = 12;
   string created_at = 13;
   string updated_at = 14;
+  // public_media_id / public_owner_user_id: 对外 public_id 层（issue #704）。
+  string public_media_id = 15;
+  string public_owner_user_id = 16;
 }
 
 message CreateUploadIntentRequest {
@@ -70,6 +73,8 @@ message CreateUploadIntentResponse {
   // any bytes transfer. The client then skips the PUT + CompleteUpload entirely
   // (upload_url is empty, expires_at is 0). EPIC #527 §3.
   bool already_complete = 5;
+  // public_media_id: 对外 media_id（med_...）。
+  string public_media_id = 6;
 }
 
 message CompleteUploadRequest {
@@ -105,6 +110,8 @@ message GetDownloadURLResponse {
   string media_id = 1;
   string download_url = 2;
   int64 expires_at = 3;
+  // public_media_id: 对外 media_id（med_...）。
+  string public_media_id = 4;
 }
 
 message GetAvatarDisplayURLRequest {

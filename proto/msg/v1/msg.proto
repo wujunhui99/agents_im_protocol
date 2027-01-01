@@ -74,6 +74,14 @@ message Message {
   string media_url = 18;
   // media_url_expires_at 是 media_url 的过期时间（unix 毫秒）。
   int64 media_url_expires_at = 19;
+  // public_* 是对外 public_id 层（issue #704）：API/WS 只暴露这些字段；
+  // server_msg_id/sender_id/... 保持内部 id，供服务间调用。
+  string public_server_msg_id = 20;
+  string public_sender_id = 21;
+  string public_receiver_id = 22;
+  string public_group_id = 23;
+  string public_agent_account_id = 24;
+  string public_trigger_server_msg_id = 25;
 }
 
 message ConversationSeqState {

@@ -37,8 +37,11 @@ type MediaObject struct {
 	Status           string                 `protobuf:"bytes,12,opt,name=status,proto3" json:"status,omitempty"`
 	CreatedAt        string                 `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt        string                 `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// public_media_id / public_owner_user_id: 对外 public_id 层（issue #704）。
+	PublicMediaId     string `protobuf:"bytes,15,opt,name=public_media_id,json=publicMediaId,proto3" json:"public_media_id,omitempty"`
+	PublicOwnerUserId string `protobuf:"bytes,16,opt,name=public_owner_user_id,json=publicOwnerUserId,proto3" json:"public_owner_user_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *MediaObject) Reset() {
@@ -169,6 +172,20 @@ func (x *MediaObject) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *MediaObject) GetPublicMediaId() string {
+	if x != nil {
+		return x.PublicMediaId
+	}
+	return ""
+}
+
+func (x *MediaObject) GetPublicOwnerUserId() string {
+	if x != nil {
+		return x.PublicOwnerUserId
+	}
+	return ""
+}
+
 type CreateUploadIntentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OwnerUserId   string                 `protobuf:"bytes,1,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
@@ -280,8 +297,10 @@ type CreateUploadIntentResponse struct {
 	// any bytes transfer. The client then skips the PUT + CompleteUpload entirely
 	// (upload_url is empty, expires_at is 0). EPIC #527 §3.
 	AlreadyComplete bool `protobuf:"varint,5,opt,name=already_complete,json=alreadyComplete,proto3" json:"already_complete,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// public_media_id: 对外 media_id（med_...）。
+	PublicMediaId string `protobuf:"bytes,6,opt,name=public_media_id,json=publicMediaId,proto3" json:"public_media_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateUploadIntentResponse) Reset() {
@@ -347,6 +366,13 @@ func (x *CreateUploadIntentResponse) GetAlreadyComplete() bool {
 		return x.AlreadyComplete
 	}
 	return false
+}
+
+func (x *CreateUploadIntentResponse) GetPublicMediaId() string {
+	if x != nil {
+		return x.PublicMediaId
+	}
+	return ""
 }
 
 type CompleteUploadRequest struct {
@@ -622,10 +648,12 @@ func (x *GetDownloadURLsResponse) GetUrls() []*GetDownloadURLResponse {
 }
 
 type GetDownloadURLResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MediaId       string                 `protobuf:"bytes,1,opt,name=media_id,json=mediaId,proto3" json:"media_id,omitempty"`
-	DownloadUrl   string                 `protobuf:"bytes,2,opt,name=download_url,json=downloadUrl,proto3" json:"download_url,omitempty"`
-	ExpiresAt     int64                  `protobuf:"varint,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	MediaId     string                 `protobuf:"bytes,1,opt,name=media_id,json=mediaId,proto3" json:"media_id,omitempty"`
+	DownloadUrl string                 `protobuf:"bytes,2,opt,name=download_url,json=downloadUrl,proto3" json:"download_url,omitempty"`
+	ExpiresAt   int64                  `protobuf:"varint,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// public_media_id: 对外 media_id（med_...）。
+	PublicMediaId string `protobuf:"bytes,4,opt,name=public_media_id,json=publicMediaId,proto3" json:"public_media_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -679,6 +707,13 @@ func (x *GetDownloadURLResponse) GetExpiresAt() int64 {
 		return x.ExpiresAt
 	}
 	return 0
+}
+
+func (x *GetDownloadURLResponse) GetPublicMediaId() string {
+	if x != nil {
+		return x.PublicMediaId
+	}
+	return ""
 }
 
 type GetAvatarDisplayURLRequest struct {
@@ -882,7 +917,7 @@ var File_proto_media_v1_media_proto protoreflect.FileDescriptor
 
 const file_proto_media_v1_media_proto_rawDesc = "" +
 	"\n" +
-	"\x1aproto/media/v1/media.proto\x12\bmedia.v1\"\xa8\x03\n" +
+	"\x1aproto/media/v1/media.proto\x12\bmedia.v1\"\x81\x04\n" +
 	"\vMediaObject\x12\x19\n" +
 	"\bmedia_id\x18\x01 \x01(\tR\amediaId\x12\"\n" +
 	"\rowner_user_id\x18\x02 \x01(\tR\vownerUserId\x12\x16\n" +
@@ -902,7 +937,9 @@ const file_proto_media_v1_media_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\r \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x0e \x01(\tR\tupdatedAt\"\xfd\x01\n" +
+	"updated_at\x18\x0e \x01(\tR\tupdatedAt\x12&\n" +
+	"\x0fpublic_media_id\x18\x0f \x01(\tR\rpublicMediaId\x12/\n" +
+	"\x14public_owner_user_id\x18\x10 \x01(\tR\x11publicOwnerUserId\"\xfd\x01\n" +
 	"\x19CreateUploadIntentRequest\x12\"\n" +
 	"\rowner_user_id\x18\x01 \x01(\tR\vownerUserId\x12\x18\n" +
 	"\apurpose\x18\x02 \x01(\tR\apurpose\x12\x1a\n" +
@@ -912,7 +949,7 @@ const file_proto_media_v1_media_proto_rawDesc = "" +
 	"size_bytes\x18\x05 \x01(\x03R\tsizeBytes\x12\x16\n" +
 	"\x06sha256\x18\x06 \x01(\tR\x06sha256\x12\x14\n" +
 	"\x05width\x18\a \x01(\x05R\x05width\x12\x16\n" +
-	"\x06height\x18\b \x01(\x05R\x06height\"\xbf\x01\n" +
+	"\x06height\x18\b \x01(\x05R\x06height\"\xe7\x01\n" +
 	"\x1aCreateUploadIntentResponse\x12\x19\n" +
 	"\bmedia_id\x18\x01 \x01(\tR\amediaId\x12\x1d\n" +
 	"\n" +
@@ -921,7 +958,8 @@ const file_proto_media_v1_media_proto_rawDesc = "" +
 	"upload_url\x18\x03 \x01(\tR\tuploadUrl\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\x03R\texpiresAt\x12)\n" +
-	"\x10already_complete\x18\x05 \x01(\bR\x0falreadyComplete\"V\n" +
+	"\x10already_complete\x18\x05 \x01(\bR\x0falreadyComplete\x12&\n" +
+	"\x0fpublic_media_id\x18\x06 \x01(\tR\rpublicMediaId\"V\n" +
 	"\x15CompleteUploadRequest\x12\"\n" +
 	"\rowner_user_id\x18\x01 \x01(\tR\vownerUserId\x12\x19\n" +
 	"\bmedia_id\x18\x02 \x01(\tR\amediaId\"E\n" +
@@ -934,12 +972,13 @@ const file_proto_media_v1_media_proto_rawDesc = "" +
 	"\x16GetDownloadURLsRequest\x12\x1b\n" +
 	"\tmedia_ids\x18\x01 \x03(\tR\bmediaIds\"O\n" +
 	"\x17GetDownloadURLsResponse\x124\n" +
-	"\x04urls\x18\x01 \x03(\v2 .media.v1.GetDownloadURLResponseR\x04urls\"u\n" +
+	"\x04urls\x18\x01 \x03(\v2 .media.v1.GetDownloadURLResponseR\x04urls\"\x9d\x01\n" +
 	"\x16GetDownloadURLResponse\x12\x19\n" +
 	"\bmedia_id\x18\x01 \x01(\tR\amediaId\x12!\n" +
 	"\fdownload_url\x18\x02 \x01(\tR\vdownloadUrl\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\x03R\texpiresAt\"7\n" +
+	"expires_at\x18\x03 \x01(\x03R\texpiresAt\x12&\n" +
+	"\x0fpublic_media_id\x18\x04 \x01(\tR\rpublicMediaId\"7\n" +
 	"\x1aGetAvatarDisplayURLRequest\x12\x19\n" +
 	"\bmedia_id\x18\x01 \x01(\tR\amediaId\"[\n" +
 	"\x1aValidateAvatarMediaRequest\x12\"\n" +

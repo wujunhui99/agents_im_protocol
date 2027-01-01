@@ -1,0 +1,151 @@
+syntax = "proto3";
+
+package org.v1;
+
+option go_package = "github.com/wujunhui99/agents_im_protocol/org/v1;org";
+
+// Organizations 是「组织」域（类飞书/钉钉团队）的契约。
+//
+// 设计要点（issue #704）：
+//   - 人类与 Agent 都是一等成员，契约里只有 account_id，没有 owner 账户类型的概念；
+//   - 一个账号可加入多个组织（多对多），组织是可选的，个人模式不创建任何组织记录；
+//   - 组织 ID 对外只暴露 public_org_id（org_<22 base62>），org_id 仍是内部雪花主键，
+//     入站同时接受 org_ 公共 id 与旧数字 id（180 天兼容期）；
+//   - 切换组织不进 JWT：客户端把当前组织作为 org_id 过滤参数 / X-Org-ID header 传给
+//     ListGroups 等查询，服务端只把它当查询范围，不当身份。
+service Organizations {
+  rpc CreateOrganization(CreateOrganizationRequest) returns (OrganizationResponse);
+  rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse);
+  rpc GetOrganization(GetOrganizationRequest) returns (OrganizationResponse);
+  rpc UpdateOrganization(UpdateOrganizationRequest) returns (OrganizationResponse);
+  rpc AddMember(AddOrganizationMemberRequest) returns (OrganizationMemberResponse);
+  rpc RemoveMember(RemoveOrganizationMemberRequest) returns (OrganizationMemberResponse);
+  rpc JoinOrganization(JoinOrganizationRequest) returns (OrganizationMemberResponse);
+  rpc ListMembers(ListOrganizationMembersRequest) returns (ListOrganizationMembersResponse);
+  rpc LeaveOrganization(LeaveOrganizationRequest) returns (OrganizationMemberResponse);
+}
+
+message Organization {
+  // org_id 是内部主键（雪花十进制串）；public_org_id 是对外唯一标识。
+  string org_id = 1;
+  string public_org_id = 2;
+  string name = 3;
+  string description = 4;
+  string avatar_media_id = 5;
+  string avatar_url = 6;
+  // max_members 默认 200，创建/更新时不能超过服务端配置的硬顶。
+  int32 max_members = 7;
+  // member_count 是 active 成员数（owner 计入上限）。
+  int32 member_count = 8;
+  // current_user_role 是请求者在组织内的角色（owner/admin/member），非成员为空。
+  string current_user_role = 9;
+  // invite_code 只回给组织成员，用于 JoinOrganization。
+  string invite_code = 10;
+  string created_by = 11;
+  string created_at = 12;
+  string updated_at = 13;
+  // status: active/dissolved。
+  string status = 14;
+}
+
+message OrganizationMember {
+  string org_id = 1;
+  string public_org_id = 2;
+  string account_id = 3;
+  string public_account_id = 4;
+  // role: owner/admin/member；status: active/left/banned。
+  string role = 5;
+  string status = 6;
+  string joined_at = 7;
+  // 展示资料由 BFF 聚合 user-rpc 补全，rpc 留空。
+  string display_name = 8;
+  string name = 9;
+  string avatar_media_id = 10;
+  string avatar_url = 11;
+  // account_kind 是 human/agent（只读展示，不影响权限）。
+  string account_kind = 12;
+}
+
+message CreateOrganizationRequest {
+  string creator_account_id = 1;
+  string name = 2;
+  string description = 3;
+  // max_members 为 0 时使用默认 200；超过服务端硬顶返回 INVALID_ARGUMENT。
+  int32 max_members = 4;
+  string avatar_media_id = 5;
+}
+
+message ListOrganizationsRequest {
+  string account_id = 1;
+  // org_id 可选：只返回该组织内「我」的成员关系（切换组织时用于校验/定位）。
+  string org_id = 2;
+}
+
+message GetOrganizationRequest {
+  string org_id = 1;
+  string requester_account_id = 2;
+}
+
+message UpdateOrganizationRequest {
+  string org_id = 1;
+  string operator_account_id = 2;
+  // 空字符串表示不修改；max_members 为 0 表示不修改。
+  string name = 3;
+  string description = 4;
+  string avatar_media_id = 5;
+  int32 max_members = 6;
+}
+
+message AddOrganizationMemberRequest {
+  string org_id = 1;
+  string operator_account_id = 2;
+  // account_id 接受 hum_/agt_ 公共 id 或旧内部数字 id。
+  string account_id = 3;
+  // role 只允许 admin/member；owner 只能通过创建产生（转让留 P2）。
+  string role = 4;
+}
+
+message RemoveOrganizationMemberRequest {
+  string org_id = 1;
+  string operator_account_id = 2;
+  string account_id = 3;
+}
+
+message JoinOrganizationRequest {
+  string account_id = 1;
+  string invite_code = 2;
+}
+
+message ListOrganizationMembersRequest {
+  string org_id = 1;
+  string requester_account_id = 2;
+  // limit 取值 1..100，默认 20；offset >= 0。
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message LeaveOrganizationRequest {
+  string org_id = 1;
+  string account_id = 2;
+}
+
+message OrganizationResponse {
+  Organization organization = 1;
+}
+
+message ListOrganizationsResponse {
+  repeated Organization organizations = 1;
+}
+
+message OrganizationMemberResponse {
+  OrganizationMember member = 1;
+  bool already_member = 2;
+}
+
+message ListOrganizationMembersResponse {
+  string org_id = 1;
+  repeated OrganizationMember members = 2;
+  int32 total = 3;
+  int32 limit = 4;
+  int32 offset = 5;
+}

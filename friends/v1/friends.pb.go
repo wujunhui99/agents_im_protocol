@@ -22,22 +22,28 @@ const (
 )
 
 type FriendProfile struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	UserId             string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier         string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	DisplayName        string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name               string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Gender             string                 `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate          string                 `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region             string                 `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
-	AccountType        string                 `protobuf:"bytes,8,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
-	AvatarMediaId      string                 `protobuf:"bytes,9,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
-	AvatarUrl          string                 `protobuf:"bytes,10,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
-	AvatarUrlExpiresAt int64                  `protobuf:"varint,11,opt,name=avatar_url_expires_at,json=avatarUrlExpiresAt,proto3" json:"avatar_url_expires_at,omitempty"`
-	CreatedAt          string                 `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt          string                 `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值；展示用 display_name/name（不向好友泄露 email）。
+	//
+	// Deprecated: Marked as deprecated in proto/friends/v1/friends.proto.
+	Identifier         string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	DisplayName        string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name               string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Gender             string `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate          string `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region             string `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
+	AccountType        string `protobuf:"bytes,8,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
+	AvatarMediaId      string `protobuf:"bytes,9,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	AvatarUrl          string `protobuf:"bytes,10,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	AvatarUrlExpiresAt int64  `protobuf:"varint,11,opt,name=avatar_url_expires_at,json=avatarUrlExpiresAt,proto3" json:"avatar_url_expires_at,omitempty"`
+	CreatedAt          string `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt          string `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// public_user_id / public_avatar_media_id: 对外 public_id 层（issue #704）。
+	PublicUserId        string `protobuf:"bytes,14,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	PublicAvatarMediaId string `protobuf:"bytes,15,opt,name=public_avatar_media_id,json=publicAvatarMediaId,proto3" json:"public_avatar_media_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *FriendProfile) Reset() {
@@ -77,6 +83,7 @@ func (x *FriendProfile) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/friends/v1/friends.proto.
 func (x *FriendProfile) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -161,17 +168,34 @@ func (x *FriendProfile) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *FriendProfile) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *FriendProfile) GetPublicAvatarMediaId() string {
+	if x != nil {
+		return x.PublicAvatarMediaId
+	}
+	return ""
+}
+
 type Friendship struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	FriendId      string                 `protobuf:"bytes,2,opt,name=friend_id,json=friendId,proto3" json:"friend_id,omitempty"`
-	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
-	IsFriend      bool                   `protobuf:"varint,4,opt,name=is_friend,json=isFriend,proto3" json:"is_friend,omitempty"`
-	CreatedAt     string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     string                 `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	Friend        *FriendProfile         `protobuf:"bytes,7,opt,name=friend,proto3" json:"friend,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	UserId    string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	FriendId  string                 `protobuf:"bytes,2,opt,name=friend_id,json=friendId,proto3" json:"friend_id,omitempty"`
+	Status    string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	IsFriend  bool                   `protobuf:"varint,4,opt,name=is_friend,json=isFriend,proto3" json:"is_friend,omitempty"`
+	CreatedAt string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt string                 `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Friend    *FriendProfile         `protobuf:"bytes,7,opt,name=friend,proto3" json:"friend,omitempty"`
+	// public_user_id / public_friend_id: 对外 public_id 层（issue #704）。
+	PublicUserId   string `protobuf:"bytes,8,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	PublicFriendId string `protobuf:"bytes,9,opt,name=public_friend_id,json=publicFriendId,proto3" json:"public_friend_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Friendship) Reset() {
@@ -251,6 +275,20 @@ func (x *Friendship) GetFriend() *FriendProfile {
 		return x.Friend
 	}
 	return nil
+}
+
+func (x *Friendship) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *Friendship) GetPublicFriendId() string {
+	if x != nil {
+		return x.PublicFriendId
+	}
+	return ""
 }
 
 type AddFriendRequest struct {
@@ -946,11 +984,11 @@ var File_proto_friends_v1_friends_proto protoreflect.FileDescriptor
 const file_proto_friends_v1_friends_proto_rawDesc = "" +
 	"\n" +
 	"\x1eproto/friends/v1/friends.proto\x12\n" +
-	"friends.v1\"\xa9\x03\n" +
+	"friends.v1\"\x88\x04\n" +
 	"\rFriendProfile\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x16\n" +
@@ -967,7 +1005,9 @@ const file_proto_friends_v1_friends_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\f \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\r \x01(\tR\tupdatedAt\"\xe8\x01\n" +
+	"updated_at\x18\r \x01(\tR\tupdatedAt\x12$\n" +
+	"\x0epublic_user_id\x18\x0e \x01(\tR\fpublicUserId\x123\n" +
+	"\x16public_avatar_media_id\x18\x0f \x01(\tR\x13publicAvatarMediaId\"\xb8\x02\n" +
 	"\n" +
 	"Friendship\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
@@ -978,7 +1018,9 @@ const file_proto_friends_v1_friends_proto_rawDesc = "" +
 	"created_at\x18\x05 \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\x06 \x01(\tR\tupdatedAt\x121\n" +
-	"\x06friend\x18\a \x01(\v2\x19.friends.v1.FriendProfileR\x06friend\"H\n" +
+	"\x06friend\x18\a \x01(\v2\x19.friends.v1.FriendProfileR\x06friend\x12$\n" +
+	"\x0epublic_user_id\x18\b \x01(\tR\fpublicUserId\x12(\n" +
+	"\x10public_friend_id\x18\t \x01(\tR\x0epublicFriendId\"H\n" +
 	"\x10AddFriendRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tfriend_id\x18\x02 \x01(\tR\bfriendId\"e\n" +

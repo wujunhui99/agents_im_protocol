@@ -33,8 +33,14 @@ type Group struct {
 	CurrentUserRole string                 `protobuf:"bytes,8,opt,name=current_user_role,json=currentUserRole,proto3" json:"current_user_role,omitempty"`
 	CreatedAt       string                 `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt       string                 `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// public_group_id 是对外标识（grp_<22 base62>）；group_id 仍是内部主键。
+	PublicGroupId string `protobuf:"bytes,11,opt,name=public_group_id,json=publicGroupId,proto3" json:"public_group_id,omitempty"`
+	// org_id 非空表示组织群（归属该组织），空表示个人/独立群（issue #704）。
+	// 对外只暴露 public_org_id。
+	OrgId         string `protobuf:"bytes,12,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	PublicOrgId   string `protobuf:"bytes,13,opt,name=public_org_id,json=publicOrgId,proto3" json:"public_org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Group) Reset() {
@@ -137,19 +143,46 @@ func (x *Group) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *Group) GetPublicGroupId() string {
+	if x != nil {
+		return x.PublicGroupId
+	}
+	return ""
+}
+
+func (x *Group) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
+	}
+	return ""
+}
+
+func (x *Group) GetPublicOrgId() string {
+	if x != nil {
+		return x.PublicOrgId
+	}
+	return ""
+}
+
 type GroupMember struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Role          string                 `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
-	State         string                 `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`
-	JoinedAt      string                 `protobuf:"bytes,5,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
-	LeftAt        string                 `protobuf:"bytes,6,opt,name=left_at,json=leftAt,proto3" json:"left_at,omitempty"`
-	Identifier    string                 `protobuf:"bytes,7,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,8,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name          string                 `protobuf:"bytes,9,opt,name=name,proto3" json:"name,omitempty"`
-	AvatarMediaId string                 `protobuf:"bytes,10,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
-	AvatarUrl     string                 `protobuf:"bytes,11,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	GroupId  string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	UserId   string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Role     string                 `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
+	State    string                 `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`
+	JoinedAt string                 `protobuf:"bytes,5,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
+	LeftAt   string                 `protobuf:"bytes,6,opt,name=left_at,json=leftAt,proto3" json:"left_at,omitempty"`
+	// Deprecated: 不再赋值；展示用 display_name/name。
+	//
+	// Deprecated: Marked as deprecated in proto/groups/v1/groups.proto.
+	Identifier    string `protobuf:"bytes,7,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	DisplayName   string `protobuf:"bytes,8,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name          string `protobuf:"bytes,9,opt,name=name,proto3" json:"name,omitempty"`
+	AvatarMediaId string `protobuf:"bytes,10,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	AvatarUrl     string `protobuf:"bytes,11,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	// public_group_id / public_user_id: 对外 public_id 层（issue #704）。
+	PublicGroupId string `protobuf:"bytes,12,opt,name=public_group_id,json=publicGroupId,proto3" json:"public_group_id,omitempty"`
+	PublicUserId  string `protobuf:"bytes,13,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -226,6 +259,7 @@ func (x *GroupMember) GetLeftAt() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/groups/v1/groups.proto.
 func (x *GroupMember) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -261,12 +295,28 @@ func (x *GroupMember) GetAvatarUrl() string {
 	return ""
 }
 
+func (x *GroupMember) GetPublicGroupId() string {
+	if x != nil {
+		return x.PublicGroupId
+	}
+	return ""
+}
+
+func (x *GroupMember) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
 type CreateGroupRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CreatorUserId string                 `protobuf:"bytes,1,opt,name=creator_user_id,json=creatorUserId,proto3" json:"creator_user_id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	MemberUserIds []string               `protobuf:"bytes,4,rep,name=member_user_ids,json=memberUserIds,proto3" json:"member_user_ids,omitempty"`
+	// org_id 可选：非空时创建组织群，要求 creator 是该组织的 active 成员。
+	OrgId         string `protobuf:"bytes,5,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -329,9 +379,18 @@ func (x *CreateGroupRequest) GetMemberUserIds() []string {
 	return nil
 }
 
+func (x *CreateGroupRequest) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
+	}
+	return ""
+}
+
 type ListGroupsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// org_id 可选过滤：非空时只返回该组织内的群；空表示全部（个人模式不受影响）。
+	OrgId         string `protobuf:"bytes,2,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -369,6 +428,13 @@ func (*ListGroupsRequest) Descriptor() ([]byte, []int) {
 func (x *ListGroupsRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
+	}
+	return ""
+}
+
+func (x *ListGroupsRequest) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
 	}
 	return ""
 }
@@ -1069,7 +1135,7 @@ var File_proto_groups_v1_groups_proto protoreflect.FileDescriptor
 
 const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"\n" +
-	"\x1cproto/groups/v1/groups.proto\x12\tgroups.v1\"\xd5\x02\n" +
+	"\x1cproto/groups/v1/groups.proto\x12\tgroups.v1\"\xb8\x03\n" +
 	"\x05Group\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1084,30 +1150,37 @@ const file_proto_groups_v1_groups_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\tR\tupdatedAt\"\xbf\x02\n" +
+	" \x01(\tR\tupdatedAt\x12&\n" +
+	"\x0fpublic_group_id\x18\v \x01(\tR\rpublicGroupId\x12\x15\n" +
+	"\x06org_id\x18\f \x01(\tR\x05orgId\x12\"\n" +
+	"\rpublic_org_id\x18\r \x01(\tR\vpublicOrgId\"\x91\x03\n" +
 	"\vGroupMember\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04role\x18\x03 \x01(\tR\x04role\x12\x14\n" +
 	"\x05state\x18\x04 \x01(\tR\x05state\x12\x1b\n" +
 	"\tjoined_at\x18\x05 \x01(\tR\bjoinedAt\x12\x17\n" +
-	"\aleft_at\x18\x06 \x01(\tR\x06leftAt\x12\x1e\n" +
+	"\aleft_at\x18\x06 \x01(\tR\x06leftAt\x12\"\n" +
 	"\n" +
-	"identifier\x18\a \x01(\tR\n" +
+	"identifier\x18\a \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12!\n" +
 	"\fdisplay_name\x18\b \x01(\tR\vdisplayName\x12\x12\n" +
 	"\x04name\x18\t \x01(\tR\x04name\x12&\n" +
 	"\x0favatar_media_id\x18\n" +
 	" \x01(\tR\ravatarMediaId\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\v \x01(\tR\tavatarUrl\"\x9a\x01\n" +
+	"avatar_url\x18\v \x01(\tR\tavatarUrl\x12&\n" +
+	"\x0fpublic_group_id\x18\f \x01(\tR\rpublicGroupId\x12$\n" +
+	"\x0epublic_user_id\x18\r \x01(\tR\fpublicUserId\"\xb1\x01\n" +
 	"\x12CreateGroupRequest\x12&\n" +
 	"\x0fcreator_user_id\x18\x01 \x01(\tR\rcreatorUserId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12&\n" +
-	"\x0fmember_user_ids\x18\x04 \x03(\tR\rmemberUserIds\",\n" +
+	"\x0fmember_user_ids\x18\x04 \x03(\tR\rmemberUserIds\x12\x15\n" +
+	"\x06org_id\x18\x05 \x01(\tR\x05orgId\"C\n" +
 	"\x11ListGroupsRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"X\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x15\n" +
+	"\x06org_id\x18\x02 \x01(\tR\x05orgId\"X\n" +
 	"\x0fGetGroupRequest\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12*\n" +
 	"\x11requester_user_id\x18\x02 \x01(\tR\x0frequesterUserId\"\xb3\x01\n" +

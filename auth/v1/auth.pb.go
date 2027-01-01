@@ -22,18 +22,22 @@ const (
 )
 
 type RegisterRequest struct {
-	state                 protoimpl.MessageState `protogen:"open.v1"`
-	Identifier            string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password              string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
-	DisplayName           string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name                  string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Gender                string                 `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate             string                 `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region                string                 `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
-	Email                 string                 `protobuf:"bytes,8,opt,name=email,proto3" json:"email,omitempty"`
-	EmailVerificationCode string                 `protobuf:"bytes,9,opt,name=email_verification_code,json=emailVerificationCode,proto3" json:"email_verification_code,omitempty"`
-	Device                string                 `protobuf:"bytes,10,opt,name=device,proto3" json:"device,omitempty"`
-	LoginIp               string                 `protobuf:"bytes,11,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: identifier 不再是账号标识，email 是唯一登录/唯一标识。
+	// 字段号保留以维持 wire/源码兼容，服务端不再读取。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier            string `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password              string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	DisplayName           string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name                  string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Gender                string `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate             string `protobuf:"bytes,6,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region                string `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
+	Email                 string `protobuf:"bytes,8,opt,name=email,proto3" json:"email,omitempty"`
+	EmailVerificationCode string `protobuf:"bytes,9,opt,name=email_verification_code,json=emailVerificationCode,proto3" json:"email_verification_code,omitempty"`
+	Device                string `protobuf:"bytes,10,opt,name=device,proto3" json:"device,omitempty"`
+	LoginIp               string `protobuf:"bytes,11,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -68,6 +72,7 @@ func (*RegisterRequest) Descriptor() ([]byte, []int) {
 	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{0}
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *RegisterRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -146,11 +151,16 @@ func (x *RegisterRequest) GetLoginIp() string {
 }
 
 type LoginRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Identifier    string                 `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
-	Device        string                 `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
-	LoginIp       string                 `protobuf:"bytes,4,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: 登录只接受 email。字段号保留，服务端不再读取。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier string `protobuf:"bytes,1,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password   string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	Device     string `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
+	LoginIp    string `protobuf:"bytes,4,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	// email 是唯一登录标识（服务端 trim + 小写归一化）。
+	Email         string `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -185,6 +195,7 @@ func (*LoginRequest) Descriptor() ([]byte, []int) {
 	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{1}
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *LoginRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -209,6 +220,13 @@ func (x *LoginRequest) GetDevice() string {
 func (x *LoginRequest) GetLoginIp() string {
 	if x != nil {
 		return x.LoginIp
+	}
+	return ""
+}
+
+func (x *LoginRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
 	}
 	return ""
 }
@@ -309,6 +327,172 @@ func (x *RegistrationEmailCodeResponse) GetExpireMinutes() int32 {
 	return 0
 }
 
+// LoginEmailCodeRequest 请求发送登录验证码。
+type LoginEmailCodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginEmailCodeRequest) Reset() {
+	*x = LoginEmailCodeRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginEmailCodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginEmailCodeRequest) ProtoMessage() {}
+
+func (x *LoginEmailCodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginEmailCodeRequest.ProtoReflect.Descriptor instead.
+func (*LoginEmailCodeRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *LoginEmailCodeRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+// LoginEmailCodeResponse 对存在与不存在的邮箱返回同一形状，避免枚举账号。
+type LoginEmailCodeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	ExpireMinutes int32                  `protobuf:"varint,2,opt,name=expire_minutes,json=expireMinutes,proto3" json:"expire_minutes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginEmailCodeResponse) Reset() {
+	*x = LoginEmailCodeResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginEmailCodeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginEmailCodeResponse) ProtoMessage() {}
+
+func (x *LoginEmailCodeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginEmailCodeResponse.ProtoReflect.Descriptor instead.
+func (*LoginEmailCodeResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *LoginEmailCodeResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *LoginEmailCodeResponse) GetExpireMinutes() int32 {
+	if x != nil {
+		return x.ExpireMinutes
+	}
+	return 0
+}
+
+type LoginWithEmailCodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Device        string                 `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
+	LoginIp       string                 `protobuf:"bytes,4,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginWithEmailCodeRequest) Reset() {
+	*x = LoginWithEmailCodeRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginWithEmailCodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginWithEmailCodeRequest) ProtoMessage() {}
+
+func (x *LoginWithEmailCodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginWithEmailCodeRequest.ProtoReflect.Descriptor instead.
+func (*LoginWithEmailCodeRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *LoginWithEmailCodeRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *LoginWithEmailCodeRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *LoginWithEmailCodeRequest) GetDevice() string {
+	if x != nil {
+		return x.Device
+	}
+	return ""
+}
+
+func (x *LoginWithEmailCodeRequest) GetLoginIp() string {
+	if x != nil {
+		return x.LoginIp
+	}
+	return ""
+}
+
 type ValidateTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
@@ -318,7 +502,7 @@ type ValidateTokenRequest struct {
 
 func (x *ValidateTokenRequest) Reset() {
 	*x = ValidateTokenRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -330,7 +514,7 @@ func (x *ValidateTokenRequest) String() string {
 func (*ValidateTokenRequest) ProtoMessage() {}
 
 func (x *ValidateTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[4]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -343,7 +527,7 @@ func (x *ValidateTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateTokenRequest.ProtoReflect.Descriptor instead.
 func (*ValidateTokenRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{4}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ValidateTokenRequest) GetToken() string {
@@ -354,27 +538,33 @@ func (x *ValidateTokenRequest) GetToken() string {
 }
 
 type AuthResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Token         string                 `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
-	ExpiresAt     string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	Email         string                 `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Name          string                 `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
-	Gender        string                 `protobuf:"bytes,8,opt,name=gender,proto3" json:"gender,omitempty"`
-	BirthDate     string                 `protobuf:"bytes,9,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
-	Region        string                 `protobuf:"bytes,10,opt,name=region,proto3" json:"region,omitempty"`
-	AccountType   string                 `protobuf:"bytes,11,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
-	AvatarMediaId string                 `protobuf:"bytes,12,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
-	AvatarUrl     string                 `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值；客户端应使用 email。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Token         string `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
+	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Email         string `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
+	DisplayName   string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name          string `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
+	Gender        string `protobuf:"bytes,8,opt,name=gender,proto3" json:"gender,omitempty"`
+	BirthDate     string `protobuf:"bytes,9,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Region        string `protobuf:"bytes,10,opt,name=region,proto3" json:"region,omitempty"`
+	AccountType   string `protobuf:"bytes,11,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
+	AvatarMediaId string `protobuf:"bytes,12,opt,name=avatar_media_id,json=avatarMediaId,proto3" json:"avatar_media_id,omitempty"`
+	AvatarUrl     string `protobuf:"bytes,13,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	// public_user_id / public_avatar_media_id: 对外 public_id 层（issue #704）。
+	PublicUserId        string `protobuf:"bytes,14,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	PublicAvatarMediaId string `protobuf:"bytes,15,opt,name=public_avatar_media_id,json=publicAvatarMediaId,proto3" json:"public_avatar_media_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *AuthResponse) Reset() {
 	*x = AuthResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -386,7 +576,7 @@ func (x *AuthResponse) String() string {
 func (*AuthResponse) ProtoMessage() {}
 
 func (x *AuthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -399,7 +589,7 @@ func (x *AuthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthResponse.ProtoReflect.Descriptor instead.
 func (*AuthResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AuthResponse) GetUserId() string {
@@ -409,6 +599,7 @@ func (x *AuthResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *AuthResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -493,19 +684,38 @@ func (x *AuthResponse) GetAvatarUrl() string {
 	return ""
 }
 
+func (x *AuthResponse) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *AuthResponse) GetPublicAvatarMediaId() string {
+	if x != nil {
+		return x.PublicAvatarMediaId
+	}
+	return ""
+}
+
 type ValidateTokenResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Valid         bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,3,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	ExpiresAt     string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Valid  bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
+	UserId string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值；客户端应使用 email（token 内 claim 为 email）。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier string `protobuf:"bytes,3,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	ExpiresAt  string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// public_user_id: 对外 public_id（JWT sub 仍是内部 account_id）。
+	PublicUserId  string `protobuf:"bytes,5,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ValidateTokenResponse) Reset() {
 	*x = ValidateTokenResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -517,7 +727,7 @@ func (x *ValidateTokenResponse) String() string {
 func (*ValidateTokenResponse) ProtoMessage() {}
 
 func (x *ValidateTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -530,7 +740,7 @@ func (x *ValidateTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateTokenResponse.ProtoReflect.Descriptor instead.
 func (*ValidateTokenResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ValidateTokenResponse) GetValid() bool {
@@ -547,6 +757,7 @@ func (x *ValidateTokenResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *ValidateTokenResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -561,18 +772,28 @@ func (x *ValidateTokenResponse) GetExpiresAt() string {
 	return ""
 }
 
+func (x *ValidateTokenResponse) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
 type EnsureTestCredentialRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password      string                 `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再读写；账户标识是 email。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password      string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnsureTestCredentialRequest) Reset() {
 	*x = EnsureTestCredentialRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -584,7 +805,7 @@ func (x *EnsureTestCredentialRequest) String() string {
 func (*EnsureTestCredentialRequest) ProtoMessage() {}
 
 func (x *EnsureTestCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -597,7 +818,7 @@ func (x *EnsureTestCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureTestCredentialRequest.ProtoReflect.Descriptor instead.
 func (*EnsureTestCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{7}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *EnsureTestCredentialRequest) GetUserId() string {
@@ -607,6 +828,7 @@ func (x *EnsureTestCredentialRequest) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureTestCredentialRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -622,17 +844,20 @@ func (x *EnsureTestCredentialRequest) GetPassword() string {
 }
 
 type EnsureTestCredentialResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Rotated       bool                   `protobuf:"varint,3,opt,name=rotated,proto3" json:"rotated,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Rotated       bool   `protobuf:"varint,3,opt,name=rotated,proto3" json:"rotated,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnsureTestCredentialResponse) Reset() {
 	*x = EnsureTestCredentialResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -644,7 +869,7 @@ func (x *EnsureTestCredentialResponse) String() string {
 func (*EnsureTestCredentialResponse) ProtoMessage() {}
 
 func (x *EnsureTestCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -657,7 +882,7 @@ func (x *EnsureTestCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureTestCredentialResponse.ProtoReflect.Descriptor instead.
 func (*EnsureTestCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{8}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *EnsureTestCredentialResponse) GetUserId() string {
@@ -667,6 +892,7 @@ func (x *EnsureTestCredentialResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureTestCredentialResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -682,17 +908,20 @@ func (x *EnsureTestCredentialResponse) GetRotated() bool {
 }
 
 type EnsureAdminCredentialRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Password      string                 `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再读写；账户标识是 email。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Password      string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnsureAdminCredentialRequest) Reset() {
 	*x = EnsureAdminCredentialRequest{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -704,7 +933,7 @@ func (x *EnsureAdminCredentialRequest) String() string {
 func (*EnsureAdminCredentialRequest) ProtoMessage() {}
 
 func (x *EnsureAdminCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -717,7 +946,7 @@ func (x *EnsureAdminCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureAdminCredentialRequest.ProtoReflect.Descriptor instead.
 func (*EnsureAdminCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{9}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *EnsureAdminCredentialRequest) GetUserId() string {
@@ -727,6 +956,7 @@ func (x *EnsureAdminCredentialRequest) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureAdminCredentialRequest) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -742,17 +972,20 @@ func (x *EnsureAdminCredentialRequest) GetPassword() string {
 }
 
 type EnsureAdminCredentialResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Identifier    string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
-	Created       bool                   `protobuf:"varint,3,opt,name=created,proto3" json:"created,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Deprecated: 不再赋值。
+	//
+	// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
+	Identifier    string `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty"`
+	Created       bool   `protobuf:"varint,3,opt,name=created,proto3" json:"created,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnsureAdminCredentialResponse) Reset() {
 	*x = EnsureAdminCredentialResponse{}
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -764,7 +997,7 @@ func (x *EnsureAdminCredentialResponse) String() string {
 func (*EnsureAdminCredentialResponse) ProtoMessage() {}
 
 func (x *EnsureAdminCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -777,7 +1010,7 @@ func (x *EnsureAdminCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureAdminCredentialResponse.ProtoReflect.Descriptor instead.
 func (*EnsureAdminCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{10}
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *EnsureAdminCredentialResponse) GetUserId() string {
@@ -787,6 +1020,7 @@ func (x *EnsureAdminCredentialResponse) GetUserId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in proto/auth/v1/auth.proto.
 func (x *EnsureAdminCredentialResponse) GetIdentifier() string {
 	if x != nil {
 		return x.Identifier
@@ -801,14 +1035,1784 @@ func (x *EnsureAdminCredentialResponse) GetCreated() bool {
 	return false
 }
 
+type RegisterAgentRequest struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	Email        string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password     string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	DisplayName  string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Name         string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Description  string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	Capabilities []string               `protobuf:"bytes,6,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	Model        string                 `protobuf:"bytes,7,opt,name=model,proto3" json:"model,omitempty"`
+	Metadata     map[string]string      `protobuf:"bytes,8,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Device       string                 `protobuf:"bytes,9,opt,name=device,proto3" json:"device,omitempty"`
+	LoginIp      string                 `protobuf:"bytes,10,opt,name=login_ip,json=loginIp,proto3" json:"login_ip,omitempty"`
+	// scopes 为空时使用服务端默认 MCP scope 集合。
+	Scopes        []string `protobuf:"bytes,11,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterAgentRequest) Reset() {
+	*x = RegisterAgentRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterAgentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterAgentRequest) ProtoMessage() {}
+
+func (x *RegisterAgentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterAgentRequest.ProtoReflect.Descriptor instead.
+func (*RegisterAgentRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *RegisterAgentRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetCapabilities() []string {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
+func (x *RegisterAgentRequest) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetMetadata() map[string]string {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *RegisterAgentRequest) GetDevice() string {
+	if x != nil {
+		return x.Device
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetLoginIp() string {
+	if x != nil {
+		return x.LoginIp
+	}
+	return ""
+}
+
+func (x *RegisterAgentRequest) GetScopes() []string {
+	if x != nil {
+		return x.Scopes
+	}
+	return nil
+}
+
+type RegisterAgentResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// user_id/public_user_id 都是对外 agt_ 公开 id（不暴露内部 account_id）。
+	UserId       string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	PublicUserId string `protobuf:"bytes,2,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	Email        string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	AccountType  string `protobuf:"bytes,4,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
+	ClientId     string `protobuf:"bytes,5,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	// client_secret 只在这里返回一次；服务端只存 bcrypt 哈希。
+	ClientSecret  string `protobuf:"bytes,6,opt,name=client_secret,json=clientSecret,proto3" json:"client_secret,omitempty"`
+	Scopes        string `protobuf:"bytes,7,opt,name=scopes,proto3" json:"scopes,omitempty"`
+	EmailVerified bool   `protobuf:"varint,8,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
+	ExpireMinutes int32  `protobuf:"varint,9,opt,name=expire_minutes,json=expireMinutes,proto3" json:"expire_minutes,omitempty"`
+	DisplayName   string `protobuf:"bytes,10,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterAgentResponse) Reset() {
+	*x = RegisterAgentResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterAgentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterAgentResponse) ProtoMessage() {}
+
+func (x *RegisterAgentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterAgentResponse.ProtoReflect.Descriptor instead.
+func (*RegisterAgentResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *RegisterAgentResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *RegisterAgentResponse) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *RegisterAgentResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *RegisterAgentResponse) GetAccountType() string {
+	if x != nil {
+		return x.AccountType
+	}
+	return ""
+}
+
+func (x *RegisterAgentResponse) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *RegisterAgentResponse) GetClientSecret() string {
+	if x != nil {
+		return x.ClientSecret
+	}
+	return ""
+}
+
+func (x *RegisterAgentResponse) GetScopes() string {
+	if x != nil {
+		return x.Scopes
+	}
+	return ""
+}
+
+func (x *RegisterAgentResponse) GetEmailVerified() bool {
+	if x != nil {
+		return x.EmailVerified
+	}
+	return false
+}
+
+func (x *RegisterAgentResponse) GetExpireMinutes() int32 {
+	if x != nil {
+		return x.ExpireMinutes
+	}
+	return 0
+}
+
+func (x *RegisterAgentResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+type VerifyAgentEmailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyAgentEmailRequest) Reset() {
+	*x = VerifyAgentEmailRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyAgentEmailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyAgentEmailRequest) ProtoMessage() {}
+
+func (x *VerifyAgentEmailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyAgentEmailRequest.ProtoReflect.Descriptor instead.
+func (*VerifyAgentEmailRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *VerifyAgentEmailRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *VerifyAgentEmailRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type VerifyAgentEmailResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	PublicUserId  string                 `protobuf:"bytes,2,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	EmailVerified bool                   `protobuf:"varint,4,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyAgentEmailResponse) Reset() {
+	*x = VerifyAgentEmailResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyAgentEmailResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyAgentEmailResponse) ProtoMessage() {}
+
+func (x *VerifyAgentEmailResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyAgentEmailResponse.ProtoReflect.Descriptor instead.
+func (*VerifyAgentEmailResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *VerifyAgentEmailResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *VerifyAgentEmailResponse) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *VerifyAgentEmailResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *VerifyAgentEmailResponse) GetEmailVerified() bool {
+	if x != nil {
+		return x.EmailVerified
+	}
+	return false
+}
+
+type ResendAgentVerificationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResendAgentVerificationRequest) Reset() {
+	*x = ResendAgentVerificationRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResendAgentVerificationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResendAgentVerificationRequest) ProtoMessage() {}
+
+func (x *ResendAgentVerificationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResendAgentVerificationRequest.ProtoReflect.Descriptor instead.
+func (*ResendAgentVerificationRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ResendAgentVerificationRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type ResendAgentVerificationResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 无论邮箱是否存在都返回同样的形状，避免枚举账号。
+	Email         string `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	ExpireMinutes int32  `protobuf:"varint,2,opt,name=expire_minutes,json=expireMinutes,proto3" json:"expire_minutes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResendAgentVerificationResponse) Reset() {
+	*x = ResendAgentVerificationResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResendAgentVerificationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResendAgentVerificationResponse) ProtoMessage() {}
+
+func (x *ResendAgentVerificationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResendAgentVerificationResponse.ProtoReflect.Descriptor instead.
+func (*ResendAgentVerificationResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ResendAgentVerificationResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *ResendAgentVerificationResponse) GetExpireMinutes() int32 {
+	if x != nil {
+		return x.ExpireMinutes
+	}
+	return 0
+}
+
+type AgentPasswordResetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentPasswordResetRequest) Reset() {
+	*x = AgentPasswordResetRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentPasswordResetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentPasswordResetRequest) ProtoMessage() {}
+
+func (x *AgentPasswordResetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentPasswordResetRequest.ProtoReflect.Descriptor instead.
+func (*AgentPasswordResetRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *AgentPasswordResetRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type AgentPasswordResetResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	ExpireMinutes int32                  `protobuf:"varint,2,opt,name=expire_minutes,json=expireMinutes,proto3" json:"expire_minutes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentPasswordResetResponse) Reset() {
+	*x = AgentPasswordResetResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentPasswordResetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentPasswordResetResponse) ProtoMessage() {}
+
+func (x *AgentPasswordResetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentPasswordResetResponse.ProtoReflect.Descriptor instead.
+func (*AgentPasswordResetResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *AgentPasswordResetResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *AgentPasswordResetResponse) GetExpireMinutes() int32 {
+	if x != nil {
+		return x.ExpireMinutes
+	}
+	return 0
+}
+
+type ResetAgentPasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Password      string                 `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetAgentPasswordRequest) Reset() {
+	*x = ResetAgentPasswordRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetAgentPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetAgentPasswordRequest) ProtoMessage() {}
+
+func (x *ResetAgentPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetAgentPasswordRequest.ProtoReflect.Descriptor instead.
+func (*ResetAgentPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ResetAgentPasswordRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *ResetAgentPasswordRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *ResetAgentPasswordRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type ResetAgentPasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Reset_        bool                   `protobuf:"varint,1,opt,name=reset,proto3" json:"reset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetAgentPasswordResponse) Reset() {
+	*x = ResetAgentPasswordResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetAgentPasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetAgentPasswordResponse) ProtoMessage() {}
+
+func (x *ResetAgentPasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetAgentPasswordResponse.ProtoReflect.Descriptor instead.
+func (*ResetAgentPasswordResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ResetAgentPasswordResponse) GetReset_() bool {
+	if x != nil {
+		return x.Reset_
+	}
+	return false
+}
+
+type RotateAgentCredentialRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// actor_id 是调用者内部 account_id（网关从 JWT 注入）；为空时按 account_id 处理。
+	ActorId string `protobuf:"bytes,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	// account_id 可传内部 id 或 agt_ 公开 id；为空时使用 actor_id。
+	AccountId     string `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RotateAgentCredentialRequest) Reset() {
+	*x = RotateAgentCredentialRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateAgentCredentialRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateAgentCredentialRequest) ProtoMessage() {}
+
+func (x *RotateAgentCredentialRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateAgentCredentialRequest.ProtoReflect.Descriptor instead.
+func (*RotateAgentCredentialRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *RotateAgentCredentialRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *RotateAgentCredentialRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+type RotateAgentCredentialResponse struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	AccountId    string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	PublicUserId string                 `protobuf:"bytes,2,opt,name=public_user_id,json=publicUserId,proto3" json:"public_user_id,omitempty"`
+	ClientId     string                 `protobuf:"bytes,3,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	// 新 secret 只返回一次。
+	ClientSecret  string `protobuf:"bytes,4,opt,name=client_secret,json=clientSecret,proto3" json:"client_secret,omitempty"`
+	Scopes        string `protobuf:"bytes,5,opt,name=scopes,proto3" json:"scopes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RotateAgentCredentialResponse) Reset() {
+	*x = RotateAgentCredentialResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateAgentCredentialResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateAgentCredentialResponse) ProtoMessage() {}
+
+func (x *RotateAgentCredentialResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateAgentCredentialResponse.ProtoReflect.Descriptor instead.
+func (*RotateAgentCredentialResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *RotateAgentCredentialResponse) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *RotateAgentCredentialResponse) GetPublicUserId() string {
+	if x != nil {
+		return x.PublicUserId
+	}
+	return ""
+}
+
+func (x *RotateAgentCredentialResponse) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *RotateAgentCredentialResponse) GetClientSecret() string {
+	if x != nil {
+		return x.ClientSecret
+	}
+	return ""
+}
+
+func (x *RotateAgentCredentialResponse) GetScopes() string {
+	if x != nil {
+		return x.Scopes
+	}
+	return ""
+}
+
+type RevokeAgentCredentialRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ActorId       string                 `protobuf:"bytes,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeAgentCredentialRequest) Reset() {
+	*x = RevokeAgentCredentialRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeAgentCredentialRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeAgentCredentialRequest) ProtoMessage() {}
+
+func (x *RevokeAgentCredentialRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeAgentCredentialRequest.ProtoReflect.Descriptor instead.
+func (*RevokeAgentCredentialRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *RevokeAgentCredentialRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *RevokeAgentCredentialRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+type RevokeAgentCredentialResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	ClientId      string                 `protobuf:"bytes,2,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	Revoked       bool                   `protobuf:"varint,3,opt,name=revoked,proto3" json:"revoked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeAgentCredentialResponse) Reset() {
+	*x = RevokeAgentCredentialResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeAgentCredentialResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeAgentCredentialResponse) ProtoMessage() {}
+
+func (x *RevokeAgentCredentialResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeAgentCredentialResponse.ProtoReflect.Descriptor instead.
+func (*RevokeAgentCredentialResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *RevokeAgentCredentialResponse) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *RevokeAgentCredentialResponse) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *RevokeAgentCredentialResponse) GetRevoked() bool {
+	if x != nil {
+		return x.Revoked
+	}
+	return false
+}
+
+type PasskeyRegistrationBeginRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// account_id 由 BFF 从 JWT 注入；不读取客户端提交的邮箱或账号。
+	AccountId     string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	ClientIp      string `protobuf:"bytes,2,opt,name=client_ip,json=clientIp,proto3" json:"client_ip,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PasskeyRegistrationBeginRequest) Reset() {
+	*x = PasskeyRegistrationBeginRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyRegistrationBeginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyRegistrationBeginRequest) ProtoMessage() {}
+
+func (x *PasskeyRegistrationBeginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyRegistrationBeginRequest.ProtoReflect.Descriptor instead.
+func (*PasskeyRegistrationBeginRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *PasskeyRegistrationBeginRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *PasskeyRegistrationBeginRequest) GetClientIp() string {
+	if x != nil {
+		return x.ClientIp
+	}
+	return ""
+}
+
+type PasskeyRegistrationBeginResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ceremony_id 是服务端随机生成的一次性句柄，客户端不可猜测。
+	CeremonyId string `protobuf:"bytes,1,opt,name=ceremony_id,json=ceremonyId,proto3" json:"ceremony_id,omitempty"`
+	// public_key_json 是 WebAuthn CredentialCreation JSON（含外层 publicKey），
+	// 由 BFF 解包后原样返回浏览器；不含挑战以外的账号信息。
+	PublicKeyJson    string `protobuf:"bytes,2,opt,name=public_key_json,json=publicKeyJson,proto3" json:"public_key_json,omitempty"`
+	ExpiresInSeconds int64  `protobuf:"varint,3,opt,name=expires_in_seconds,json=expiresInSeconds,proto3" json:"expires_in_seconds,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *PasskeyRegistrationBeginResponse) Reset() {
+	*x = PasskeyRegistrationBeginResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyRegistrationBeginResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyRegistrationBeginResponse) ProtoMessage() {}
+
+func (x *PasskeyRegistrationBeginResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyRegistrationBeginResponse.ProtoReflect.Descriptor instead.
+func (*PasskeyRegistrationBeginResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *PasskeyRegistrationBeginResponse) GetCeremonyId() string {
+	if x != nil {
+		return x.CeremonyId
+	}
+	return ""
+}
+
+func (x *PasskeyRegistrationBeginResponse) GetPublicKeyJson() string {
+	if x != nil {
+		return x.PublicKeyJson
+	}
+	return ""
+}
+
+func (x *PasskeyRegistrationBeginResponse) GetExpiresInSeconds() int64 {
+	if x != nil {
+		return x.ExpiresInSeconds
+	}
+	return 0
+}
+
+type PasskeyRegistrationFinishRequest struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	AccountId  string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	CeremonyId string                 `protobuf:"bytes,2,opt,name=ceremony_id,json=ceremonyId,proto3" json:"ceremony_id,omitempty"`
+	// credential_json 是浏览器 attestation response 原文，服务端只用于校验，不落库。
+	CredentialJson string `protobuf:"bytes,3,opt,name=credential_json,json=credentialJson,proto3" json:"credential_json,omitempty"`
+	// name 是用户可读的凭证名称（缺省由服务端生成）。
+	Name          string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	ClientIp      string `protobuf:"bytes,5,opt,name=client_ip,json=clientIp,proto3" json:"client_ip,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PasskeyRegistrationFinishRequest) Reset() {
+	*x = PasskeyRegistrationFinishRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyRegistrationFinishRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyRegistrationFinishRequest) ProtoMessage() {}
+
+func (x *PasskeyRegistrationFinishRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyRegistrationFinishRequest.ProtoReflect.Descriptor instead.
+func (*PasskeyRegistrationFinishRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *PasskeyRegistrationFinishRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *PasskeyRegistrationFinishRequest) GetCeremonyId() string {
+	if x != nil {
+		return x.CeremonyId
+	}
+	return ""
+}
+
+func (x *PasskeyRegistrationFinishRequest) GetCredentialJson() string {
+	if x != nil {
+		return x.CredentialJson
+	}
+	return ""
+}
+
+func (x *PasskeyRegistrationFinishRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PasskeyRegistrationFinishRequest) GetClientIp() string {
+	if x != nil {
+		return x.ClientIp
+	}
+	return ""
+}
+
+type PasskeyCredential struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// id 是内部随机标识（不是 credential_id，避免把认证材料暴露给管理 UI）。
+	Id        string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name      string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	CreatedAt string `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// last_used_at 为空表示尚未用于登录。
+	LastUsedAt     string   `protobuf:"bytes,4,opt,name=last_used_at,json=lastUsedAt,proto3" json:"last_used_at,omitempty"`
+	BackupEligible bool     `protobuf:"varint,5,opt,name=backup_eligible,json=backupEligible,proto3" json:"backup_eligible,omitempty"`
+	BackupState    bool     `protobuf:"varint,6,opt,name=backup_state,json=backupState,proto3" json:"backup_state,omitempty"`
+	Transports     []string `protobuf:"bytes,7,rep,name=transports,proto3" json:"transports,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PasskeyCredential) Reset() {
+	*x = PasskeyCredential{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyCredential) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyCredential) ProtoMessage() {}
+
+func (x *PasskeyCredential) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyCredential.ProtoReflect.Descriptor instead.
+func (*PasskeyCredential) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *PasskeyCredential) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PasskeyCredential) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PasskeyCredential) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *PasskeyCredential) GetLastUsedAt() string {
+	if x != nil {
+		return x.LastUsedAt
+	}
+	return ""
+}
+
+func (x *PasskeyCredential) GetBackupEligible() bool {
+	if x != nil {
+		return x.BackupEligible
+	}
+	return false
+}
+
+func (x *PasskeyCredential) GetBackupState() bool {
+	if x != nil {
+		return x.BackupState
+	}
+	return false
+}
+
+func (x *PasskeyCredential) GetTransports() []string {
+	if x != nil {
+		return x.Transports
+	}
+	return nil
+}
+
+type PasskeyCredentialResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    *PasskeyCredential     `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PasskeyCredentialResponse) Reset() {
+	*x = PasskeyCredentialResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyCredentialResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyCredentialResponse) ProtoMessage() {}
+
+func (x *PasskeyCredentialResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyCredentialResponse.ProtoReflect.Descriptor instead.
+func (*PasskeyCredentialResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *PasskeyCredentialResponse) GetCredential() *PasskeyCredential {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+type PasskeyLoginBeginRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 匿名开始：discoverable credential，不需要邮箱/账号。
+	ClientIp      string `protobuf:"bytes,1,opt,name=client_ip,json=clientIp,proto3" json:"client_ip,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PasskeyLoginBeginRequest) Reset() {
+	*x = PasskeyLoginBeginRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyLoginBeginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyLoginBeginRequest) ProtoMessage() {}
+
+func (x *PasskeyLoginBeginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyLoginBeginRequest.ProtoReflect.Descriptor instead.
+func (*PasskeyLoginBeginRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *PasskeyLoginBeginRequest) GetClientIp() string {
+	if x != nil {
+		return x.ClientIp
+	}
+	return ""
+}
+
+type PasskeyLoginBeginResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	CeremonyId       string                 `protobuf:"bytes,1,opt,name=ceremony_id,json=ceremonyId,proto3" json:"ceremony_id,omitempty"`
+	PublicKeyJson    string                 `protobuf:"bytes,2,opt,name=public_key_json,json=publicKeyJson,proto3" json:"public_key_json,omitempty"`
+	ExpiresInSeconds int64                  `protobuf:"varint,3,opt,name=expires_in_seconds,json=expiresInSeconds,proto3" json:"expires_in_seconds,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *PasskeyLoginBeginResponse) Reset() {
+	*x = PasskeyLoginBeginResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyLoginBeginResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyLoginBeginResponse) ProtoMessage() {}
+
+func (x *PasskeyLoginBeginResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyLoginBeginResponse.ProtoReflect.Descriptor instead.
+func (*PasskeyLoginBeginResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *PasskeyLoginBeginResponse) GetCeremonyId() string {
+	if x != nil {
+		return x.CeremonyId
+	}
+	return ""
+}
+
+func (x *PasskeyLoginBeginResponse) GetPublicKeyJson() string {
+	if x != nil {
+		return x.PublicKeyJson
+	}
+	return ""
+}
+
+func (x *PasskeyLoginBeginResponse) GetExpiresInSeconds() int64 {
+	if x != nil {
+		return x.ExpiresInSeconds
+	}
+	return 0
+}
+
+type PasskeyLoginFinishRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CeremonyId     string                 `protobuf:"bytes,1,opt,name=ceremony_id,json=ceremonyId,proto3" json:"ceremony_id,omitempty"`
+	CredentialJson string                 `protobuf:"bytes,2,opt,name=credential_json,json=credentialJson,proto3" json:"credential_json,omitempty"`
+	Device         string                 `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
+	ClientIp       string                 `protobuf:"bytes,4,opt,name=client_ip,json=clientIp,proto3" json:"client_ip,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PasskeyLoginFinishRequest) Reset() {
+	*x = PasskeyLoginFinishRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasskeyLoginFinishRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasskeyLoginFinishRequest) ProtoMessage() {}
+
+func (x *PasskeyLoginFinishRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasskeyLoginFinishRequest.ProtoReflect.Descriptor instead.
+func (*PasskeyLoginFinishRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *PasskeyLoginFinishRequest) GetCeremonyId() string {
+	if x != nil {
+		return x.CeremonyId
+	}
+	return ""
+}
+
+func (x *PasskeyLoginFinishRequest) GetCredentialJson() string {
+	if x != nil {
+		return x.CredentialJson
+	}
+	return ""
+}
+
+func (x *PasskeyLoginFinishRequest) GetDevice() string {
+	if x != nil {
+		return x.Device
+	}
+	return ""
+}
+
+func (x *PasskeyLoginFinishRequest) GetClientIp() string {
+	if x != nil {
+		return x.ClientIp
+	}
+	return ""
+}
+
+type ListPasskeysRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPasskeysRequest) Reset() {
+	*x = ListPasskeysRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPasskeysRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPasskeysRequest) ProtoMessage() {}
+
+func (x *ListPasskeysRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPasskeysRequest.ProtoReflect.Descriptor instead.
+func (*ListPasskeysRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ListPasskeysRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+type ListPasskeysResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Credentials []*PasskeyCredential   `protobuf:"bytes,1,rep,name=credentials,proto3" json:"credentials,omitempty"`
+	// fallback_login_available 表示账号仍有密码或已验证邮箱可登录，
+	// 前端据此提示「最后一个通行密钥」风险。
+	FallbackLoginAvailable bool `protobuf:"varint,2,opt,name=fallback_login_available,json=fallbackLoginAvailable,proto3" json:"fallback_login_available,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListPasskeysResponse) Reset() {
+	*x = ListPasskeysResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPasskeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPasskeysResponse) ProtoMessage() {}
+
+func (x *ListPasskeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPasskeysResponse.ProtoReflect.Descriptor instead.
+func (*ListPasskeysResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ListPasskeysResponse) GetCredentials() []*PasskeyCredential {
+	if x != nil {
+		return x.Credentials
+	}
+	return nil
+}
+
+func (x *ListPasskeysResponse) GetFallbackLoginAvailable() bool {
+	if x != nil {
+		return x.FallbackLoginAvailable
+	}
+	return false
+}
+
+type RenamePasskeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	PasskeyId     string                 `protobuf:"bytes,2,opt,name=passkey_id,json=passkeyId,proto3" json:"passkey_id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenamePasskeyRequest) Reset() {
+	*x = RenamePasskeyRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenamePasskeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenamePasskeyRequest) ProtoMessage() {}
+
+func (x *RenamePasskeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenamePasskeyRequest.ProtoReflect.Descriptor instead.
+func (*RenamePasskeyRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *RenamePasskeyRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *RenamePasskeyRequest) GetPasskeyId() string {
+	if x != nil {
+		return x.PasskeyId
+	}
+	return ""
+}
+
+func (x *RenamePasskeyRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type RevokePasskeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	PasskeyId     string                 `protobuf:"bytes,2,opt,name=passkey_id,json=passkeyId,proto3" json:"passkey_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokePasskeyRequest) Reset() {
+	*x = RevokePasskeyRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokePasskeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokePasskeyRequest) ProtoMessage() {}
+
+func (x *RevokePasskeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokePasskeyRequest.ProtoReflect.Descriptor instead.
+func (*RevokePasskeyRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *RevokePasskeyRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *RevokePasskeyRequest) GetPasskeyId() string {
+	if x != nil {
+		return x.PasskeyId
+	}
+	return ""
+}
+
+type RevokePasskeyResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Revoked        bool                   `protobuf:"varint,1,opt,name=revoked,proto3" json:"revoked,omitempty"`
+	RemainingCount int32                  `protobuf:"varint,2,opt,name=remaining_count,json=remainingCount,proto3" json:"remaining_count,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RevokePasskeyResponse) Reset() {
+	*x = RevokePasskeyResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokePasskeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokePasskeyResponse) ProtoMessage() {}
+
+func (x *RevokePasskeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokePasskeyResponse.ProtoReflect.Descriptor instead.
+func (*RevokePasskeyResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *RevokePasskeyResponse) GetRevoked() bool {
+	if x != nil {
+		return x.Revoked
+	}
+	return false
+}
+
+func (x *RevokePasskeyResponse) GetRemainingCount() int32 {
+	if x != nil {
+		return x.RemainingCount
+	}
+	return 0
+}
+
+// ChangePasswordRequest 是「已登录修改密码」的入参。
+// account_id 必须由 BFF 从已认证 JWT 填入，客户端 HTTP body 不携带账号。
+type ChangePasswordRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	AccountId string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// password 是新密码明文（仅经 TLS/in-cluster 传输，服务端只落 bcrypt 哈希）。
+	Password      string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordRequest) Reset() {
+	*x = ChangePasswordRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordRequest) ProtoMessage() {}
+
+func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
+func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *ChangePasswordRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type ChangePasswordResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// changed=true 表示密码已更新；账号不存在/类型不允许时统一返回无细节错误。
+	Changed       bool `protobuf:"varint,1,opt,name=changed,proto3" json:"changed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordResponse) Reset() {
+	*x = ChangePasswordResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordResponse) ProtoMessage() {}
+
+func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordResponse.ProtoReflect.Descriptor instead.
+func (*ChangePasswordResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *ChangePasswordResponse) GetChanged() bool {
+	if x != nil {
+		return x.Changed
+	}
+	return false
+}
+
 var File_proto_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/auth/v1/auth.proto\x12\aauth.v1\"\xd4\x02\n" +
-	"\x0fRegisterRequest\x12\x1e\n" +
+	"\x18proto/auth/v1/auth.proto\x12\aauth.v1\"\xd8\x02\n" +
+	"\x0fRegisterRequest\x12\"\n" +
 	"\n" +
-	"identifier\x18\x01 \x01(\tR\n" +
+	"identifier\x18\x01 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x12\n" +
@@ -821,25 +2825,36 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\x17email_verification_code\x18\t \x01(\tR\x15emailVerificationCode\x12\x16\n" +
 	"\x06device\x18\n" +
 	" \x01(\tR\x06device\x12\x19\n" +
-	"\blogin_ip\x18\v \x01(\tR\aloginIp\"}\n" +
-	"\fLoginRequest\x12\x1e\n" +
+	"\blogin_ip\x18\v \x01(\tR\aloginIp\"\x97\x01\n" +
+	"\fLoginRequest\x12\"\n" +
 	"\n" +
-	"identifier\x18\x01 \x01(\tR\n" +
+	"identifier\x18\x01 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x16\n" +
 	"\x06device\x18\x03 \x01(\tR\x06device\x12\x19\n" +
-	"\blogin_ip\x18\x04 \x01(\tR\aloginIp\"4\n" +
+	"\blogin_ip\x18\x04 \x01(\tR\aloginIp\x12\x14\n" +
+	"\x05email\x18\x05 \x01(\tR\x05email\"4\n" +
 	"\x1cRegistrationEmailCodeRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\"\\\n" +
 	"\x1dRegistrationEmailCodeResponse\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
-	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\",\n" +
+	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\"-\n" +
+	"\x15LoginEmailCodeRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"U\n" +
+	"\x16LoginEmailCodeResponse\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
+	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\"x\n" +
+	"\x19LoginWithEmailCodeRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x16\n" +
+	"\x06device\x18\x03 \x01(\tR\x06device\x12\x19\n" +
+	"\blogin_ip\x18\x04 \x01(\tR\aloginIp\",\n" +
 	"\x14ValidateTokenRequest\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\"\x82\x03\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"\xe1\x03\n" +
 	"\fAuthResponse\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x14\n" +
 	"\x05token\x18\x03 \x01(\tR\x05token\x12\x1d\n" +
 	"\n" +
@@ -855,48 +2870,214 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\faccount_type\x18\v \x01(\tR\vaccountType\x12&\n" +
 	"\x0favatar_media_id\x18\f \x01(\tR\ravatarMediaId\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\r \x01(\tR\tavatarUrl\"\x85\x01\n" +
+	"avatar_url\x18\r \x01(\tR\tavatarUrl\x12$\n" +
+	"\x0epublic_user_id\x18\x0e \x01(\tR\fpublicUserId\x123\n" +
+	"\x16public_avatar_media_id\x18\x0f \x01(\tR\x13publicAvatarMediaId\"\xaf\x01\n" +
 	"\x15ValidateTokenResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x03 \x01(\tR\n" +
+	"identifier\x18\x03 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\tR\texpiresAt\"r\n" +
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12$\n" +
+	"\x0epublic_user_id\x18\x05 \x01(\tR\fpublicUserId\"v\n" +
 	"\x1bEnsureTestCredentialRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"q\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"u\n" +
 	"\x1cEnsureTestCredentialResponse\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x18\n" +
-	"\arotated\x18\x03 \x01(\bR\arotated\"s\n" +
+	"\arotated\x18\x03 \x01(\bR\arotated\"w\n" +
 	"\x1cEnsureAdminCredentialRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"r\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"v\n" +
 	"\x1dEnsureAdminCredentialResponse\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\"\n" +
 	"\n" +
-	"identifier\x18\x02 \x01(\tR\n" +
+	"identifier\x18\x02 \x01(\tB\x02\x18\x01R\n" +
 	"identifier\x12\x18\n" +
-	"\acreated\x18\x03 \x01(\bR\acreated2\xd3\x04\n" +
+	"\acreated\x18\x03 \x01(\bR\acreated\"\xac\x03\n" +
+	"\x14RegisterAgentRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\"\n" +
+	"\fcapabilities\x18\x06 \x03(\tR\fcapabilities\x12\x14\n" +
+	"\x05model\x18\a \x01(\tR\x05model\x12G\n" +
+	"\bmetadata\x18\b \x03(\v2+.auth.v1.RegisterAgentRequest.MetadataEntryR\bmetadata\x12\x16\n" +
+	"\x06device\x18\t \x01(\tR\x06device\x12\x19\n" +
+	"\blogin_ip\x18\n" +
+	" \x01(\tR\aloginIp\x12\x16\n" +
+	"\x06scopes\x18\v \x03(\tR\x06scopes\x1a;\n" +
+	"\rMetadataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xda\x02\n" +
+	"\x15RegisterAgentResponse\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12$\n" +
+	"\x0epublic_user_id\x18\x02 \x01(\tR\fpublicUserId\x12\x14\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\x12!\n" +
+	"\faccount_type\x18\x04 \x01(\tR\vaccountType\x12\x1b\n" +
+	"\tclient_id\x18\x05 \x01(\tR\bclientId\x12#\n" +
+	"\rclient_secret\x18\x06 \x01(\tR\fclientSecret\x12\x16\n" +
+	"\x06scopes\x18\a \x01(\tR\x06scopes\x12%\n" +
+	"\x0eemail_verified\x18\b \x01(\bR\remailVerified\x12%\n" +
+	"\x0eexpire_minutes\x18\t \x01(\x05R\rexpireMinutes\x12!\n" +
+	"\fdisplay_name\x18\n" +
+	" \x01(\tR\vdisplayName\"C\n" +
+	"\x17VerifyAgentEmailRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\"\x96\x01\n" +
+	"\x18VerifyAgentEmailResponse\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12$\n" +
+	"\x0epublic_user_id\x18\x02 \x01(\tR\fpublicUserId\x12\x14\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\x12%\n" +
+	"\x0eemail_verified\x18\x04 \x01(\bR\remailVerified\"6\n" +
+	"\x1eResendAgentVerificationRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"^\n" +
+	"\x1fResendAgentVerificationResponse\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
+	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\"1\n" +
+	"\x19AgentPasswordResetRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"Y\n" +
+	"\x1aAgentPasswordResetResponse\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12%\n" +
+	"\x0eexpire_minutes\x18\x02 \x01(\x05R\rexpireMinutes\"a\n" +
+	"\x19ResetAgentPasswordRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x1a\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"2\n" +
+	"\x1aResetAgentPasswordResponse\x12\x14\n" +
+	"\x05reset\x18\x01 \x01(\bR\x05reset\"X\n" +
+	"\x1cRotateAgentCredentialRequest\x12\x19\n" +
+	"\bactor_id\x18\x01 \x01(\tR\aactorId\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\"\xbe\x01\n" +
+	"\x1dRotateAgentCredentialResponse\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12$\n" +
+	"\x0epublic_user_id\x18\x02 \x01(\tR\fpublicUserId\x12\x1b\n" +
+	"\tclient_id\x18\x03 \x01(\tR\bclientId\x12#\n" +
+	"\rclient_secret\x18\x04 \x01(\tR\fclientSecret\x12\x16\n" +
+	"\x06scopes\x18\x05 \x01(\tR\x06scopes\"X\n" +
+	"\x1cRevokeAgentCredentialRequest\x12\x19\n" +
+	"\bactor_id\x18\x01 \x01(\tR\aactorId\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\"u\n" +
+	"\x1dRevokeAgentCredentialResponse\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1b\n" +
+	"\tclient_id\x18\x02 \x01(\tR\bclientId\x12\x18\n" +
+	"\arevoked\x18\x03 \x01(\bR\arevoked\"]\n" +
+	"\x1fPasskeyRegistrationBeginRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1b\n" +
+	"\tclient_ip\x18\x02 \x01(\tR\bclientIp\"\x99\x01\n" +
+	" PasskeyRegistrationBeginResponse\x12\x1f\n" +
+	"\vceremony_id\x18\x01 \x01(\tR\n" +
+	"ceremonyId\x12&\n" +
+	"\x0fpublic_key_json\x18\x02 \x01(\tR\rpublicKeyJson\x12,\n" +
+	"\x12expires_in_seconds\x18\x03 \x01(\x03R\x10expiresInSeconds\"\xbc\x01\n" +
+	" PasskeyRegistrationFinishRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1f\n" +
+	"\vceremony_id\x18\x02 \x01(\tR\n" +
+	"ceremonyId\x12'\n" +
+	"\x0fcredential_json\x18\x03 \x01(\tR\x0ecredentialJson\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1b\n" +
+	"\tclient_ip\x18\x05 \x01(\tR\bclientIp\"\xe4\x01\n" +
+	"\x11PasskeyCredential\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\tR\tcreatedAt\x12 \n" +
+	"\flast_used_at\x18\x04 \x01(\tR\n" +
+	"lastUsedAt\x12'\n" +
+	"\x0fbackup_eligible\x18\x05 \x01(\bR\x0ebackupEligible\x12!\n" +
+	"\fbackup_state\x18\x06 \x01(\bR\vbackupState\x12\x1e\n" +
+	"\n" +
+	"transports\x18\a \x03(\tR\n" +
+	"transports\"W\n" +
+	"\x19PasskeyCredentialResponse\x12:\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\v2\x1a.auth.v1.PasskeyCredentialR\n" +
+	"credential\"7\n" +
+	"\x18PasskeyLoginBeginRequest\x12\x1b\n" +
+	"\tclient_ip\x18\x01 \x01(\tR\bclientIp\"\x92\x01\n" +
+	"\x19PasskeyLoginBeginResponse\x12\x1f\n" +
+	"\vceremony_id\x18\x01 \x01(\tR\n" +
+	"ceremonyId\x12&\n" +
+	"\x0fpublic_key_json\x18\x02 \x01(\tR\rpublicKeyJson\x12,\n" +
+	"\x12expires_in_seconds\x18\x03 \x01(\x03R\x10expiresInSeconds\"\x9a\x01\n" +
+	"\x19PasskeyLoginFinishRequest\x12\x1f\n" +
+	"\vceremony_id\x18\x01 \x01(\tR\n" +
+	"ceremonyId\x12'\n" +
+	"\x0fcredential_json\x18\x02 \x01(\tR\x0ecredentialJson\x12\x16\n" +
+	"\x06device\x18\x03 \x01(\tR\x06device\x12\x1b\n" +
+	"\tclient_ip\x18\x04 \x01(\tR\bclientIp\"4\n" +
+	"\x13ListPasskeysRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\"\x8e\x01\n" +
+	"\x14ListPasskeysResponse\x12<\n" +
+	"\vcredentials\x18\x01 \x03(\v2\x1a.auth.v1.PasskeyCredentialR\vcredentials\x128\n" +
+	"\x18fallback_login_available\x18\x02 \x01(\bR\x16fallbackLoginAvailable\"h\n" +
+	"\x14RenamePasskeyRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1d\n" +
+	"\n" +
+	"passkey_id\x18\x02 \x01(\tR\tpasskeyId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"T\n" +
+	"\x14RevokePasskeyRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1d\n" +
+	"\n" +
+	"passkey_id\x18\x02 \x01(\tR\tpasskeyId\"Z\n" +
+	"\x15RevokePasskeyResponse\x12\x18\n" +
+	"\arevoked\x18\x01 \x01(\bR\arevoked\x12'\n" +
+	"\x0fremaining_count\x18\x02 \x01(\x05R\x0eremainingCount\"R\n" +
+	"\x15ChangePasswordRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"2\n" +
+	"\x16ChangePasswordResponse\x12\x18\n" +
+	"\achanged\x18\x01 \x01(\bR\achanged2\xb1\x11\n" +
 	"\x04Auth\x12m\n" +
 	"\x1cRequestRegistrationEmailCode\x12%.auth.v1.RegistrationEmailCodeRequest\x1a&.auth.v1.RegistrationEmailCodeResponse\x12;\n" +
 	"\bRegister\x12\x18.auth.v1.RegisterRequest\x1a\x15.auth.v1.AuthResponse\x125\n" +
-	"\x05Login\x12\x15.auth.v1.LoginRequest\x1a\x15.auth.v1.AuthResponse\x12N\n" +
+	"\x05Login\x12\x15.auth.v1.LoginRequest\x1a\x15.auth.v1.AuthResponse\x12U\n" +
+	"\x12SendLoginEmailCode\x12\x1e.auth.v1.LoginEmailCodeRequest\x1a\x1f.auth.v1.LoginEmailCodeResponse\x12O\n" +
+	"\x12LoginWithEmailCode\x12\".auth.v1.LoginWithEmailCodeRequest\x1a\x15.auth.v1.AuthResponse\x12N\n" +
 	"\rValidateToken\x12\x1d.auth.v1.ValidateTokenRequest\x1a\x1e.auth.v1.ValidateTokenResponse\x12K\n" +
 	"\n" +
 	"ParseToken\x12\x1d.auth.v1.ValidateTokenRequest\x1a\x1e.auth.v1.ValidateTokenResponse\x12c\n" +
 	"\x14EnsureTestCredential\x12$.auth.v1.EnsureTestCredentialRequest\x1a%.auth.v1.EnsureTestCredentialResponse\x12f\n" +
-	"\x15EnsureAdminCredential\x12%.auth.v1.EnsureAdminCredentialRequest\x1a&.auth.v1.EnsureAdminCredentialResponseB7Z5github.com/wujunhui99/agents_im_protocol/auth/v1;authb\x06proto3"
+	"\x15EnsureAdminCredential\x12%.auth.v1.EnsureAdminCredentialRequest\x1a&.auth.v1.EnsureAdminCredentialResponse\x12N\n" +
+	"\rRegisterAgent\x12\x1d.auth.v1.RegisterAgentRequest\x1a\x1e.auth.v1.RegisterAgentResponse\x12:\n" +
+	"\n" +
+	"LoginAgent\x12\x15.auth.v1.LoginRequest\x1a\x15.auth.v1.AuthResponse\x12W\n" +
+	"\x10VerifyAgentEmail\x12 .auth.v1.VerifyAgentEmailRequest\x1a!.auth.v1.VerifyAgentEmailResponse\x12l\n" +
+	"\x17ResendAgentVerification\x12'.auth.v1.ResendAgentVerificationRequest\x1a(.auth.v1.ResendAgentVerificationResponse\x12d\n" +
+	"\x19RequestAgentPasswordReset\x12\".auth.v1.AgentPasswordResetRequest\x1a#.auth.v1.AgentPasswordResetResponse\x12]\n" +
+	"\x12ResetAgentPassword\x12\".auth.v1.ResetAgentPasswordRequest\x1a#.auth.v1.ResetAgentPasswordResponse\x12f\n" +
+	"\x15RotateAgentCredential\x12%.auth.v1.RotateAgentCredentialRequest\x1a&.auth.v1.RotateAgentCredentialResponse\x12f\n" +
+	"\x15RevokeAgentCredential\x12%.auth.v1.RevokeAgentCredentialRequest\x1a&.auth.v1.RevokeAgentCredentialResponse\x12o\n" +
+	"\x18PasskeyRegistrationBegin\x12(.auth.v1.PasskeyRegistrationBeginRequest\x1a).auth.v1.PasskeyRegistrationBeginResponse\x12j\n" +
+	"\x19PasskeyRegistrationFinish\x12).auth.v1.PasskeyRegistrationFinishRequest\x1a\".auth.v1.PasskeyCredentialResponse\x12Z\n" +
+	"\x11PasskeyLoginBegin\x12!.auth.v1.PasskeyLoginBeginRequest\x1a\".auth.v1.PasskeyLoginBeginResponse\x12O\n" +
+	"\x12PasskeyLoginFinish\x12\".auth.v1.PasskeyLoginFinishRequest\x1a\x15.auth.v1.AuthResponse\x12K\n" +
+	"\fListPasskeys\x12\x1c.auth.v1.ListPasskeysRequest\x1a\x1d.auth.v1.ListPasskeysResponse\x12R\n" +
+	"\rRenamePasskey\x12\x1d.auth.v1.RenamePasskeyRequest\x1a\".auth.v1.PasskeyCredentialResponse\x12N\n" +
+	"\rRevokePasskey\x12\x1d.auth.v1.RevokePasskeyRequest\x1a\x1e.auth.v1.RevokePasskeyResponse\x12Q\n" +
+	"\x0eChangePassword\x12\x1e.auth.v1.ChangePasswordRequest\x1a\x1f.auth.v1.ChangePasswordResponseB7Z5github.com/wujunhui99/agents_im_protocol/auth/v1;authb\x06proto3"
 
 var (
 	file_proto_auth_v1_auth_proto_rawDescOnce sync.Once
@@ -910,40 +3091,112 @@ func file_proto_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_proto_auth_v1_auth_proto_rawDescData
 }
 
-var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_proto_auth_v1_auth_proto_goTypes = []any{
-	(*RegisterRequest)(nil),               // 0: auth.v1.RegisterRequest
-	(*LoginRequest)(nil),                  // 1: auth.v1.LoginRequest
-	(*RegistrationEmailCodeRequest)(nil),  // 2: auth.v1.RegistrationEmailCodeRequest
-	(*RegistrationEmailCodeResponse)(nil), // 3: auth.v1.RegistrationEmailCodeResponse
-	(*ValidateTokenRequest)(nil),          // 4: auth.v1.ValidateTokenRequest
-	(*AuthResponse)(nil),                  // 5: auth.v1.AuthResponse
-	(*ValidateTokenResponse)(nil),         // 6: auth.v1.ValidateTokenResponse
-	(*EnsureTestCredentialRequest)(nil),   // 7: auth.v1.EnsureTestCredentialRequest
-	(*EnsureTestCredentialResponse)(nil),  // 8: auth.v1.EnsureTestCredentialResponse
-	(*EnsureAdminCredentialRequest)(nil),  // 9: auth.v1.EnsureAdminCredentialRequest
-	(*EnsureAdminCredentialResponse)(nil), // 10: auth.v1.EnsureAdminCredentialResponse
+	(*RegisterRequest)(nil),                  // 0: auth.v1.RegisterRequest
+	(*LoginRequest)(nil),                     // 1: auth.v1.LoginRequest
+	(*RegistrationEmailCodeRequest)(nil),     // 2: auth.v1.RegistrationEmailCodeRequest
+	(*RegistrationEmailCodeResponse)(nil),    // 3: auth.v1.RegistrationEmailCodeResponse
+	(*LoginEmailCodeRequest)(nil),            // 4: auth.v1.LoginEmailCodeRequest
+	(*LoginEmailCodeResponse)(nil),           // 5: auth.v1.LoginEmailCodeResponse
+	(*LoginWithEmailCodeRequest)(nil),        // 6: auth.v1.LoginWithEmailCodeRequest
+	(*ValidateTokenRequest)(nil),             // 7: auth.v1.ValidateTokenRequest
+	(*AuthResponse)(nil),                     // 8: auth.v1.AuthResponse
+	(*ValidateTokenResponse)(nil),            // 9: auth.v1.ValidateTokenResponse
+	(*EnsureTestCredentialRequest)(nil),      // 10: auth.v1.EnsureTestCredentialRequest
+	(*EnsureTestCredentialResponse)(nil),     // 11: auth.v1.EnsureTestCredentialResponse
+	(*EnsureAdminCredentialRequest)(nil),     // 12: auth.v1.EnsureAdminCredentialRequest
+	(*EnsureAdminCredentialResponse)(nil),    // 13: auth.v1.EnsureAdminCredentialResponse
+	(*RegisterAgentRequest)(nil),             // 14: auth.v1.RegisterAgentRequest
+	(*RegisterAgentResponse)(nil),            // 15: auth.v1.RegisterAgentResponse
+	(*VerifyAgentEmailRequest)(nil),          // 16: auth.v1.VerifyAgentEmailRequest
+	(*VerifyAgentEmailResponse)(nil),         // 17: auth.v1.VerifyAgentEmailResponse
+	(*ResendAgentVerificationRequest)(nil),   // 18: auth.v1.ResendAgentVerificationRequest
+	(*ResendAgentVerificationResponse)(nil),  // 19: auth.v1.ResendAgentVerificationResponse
+	(*AgentPasswordResetRequest)(nil),        // 20: auth.v1.AgentPasswordResetRequest
+	(*AgentPasswordResetResponse)(nil),       // 21: auth.v1.AgentPasswordResetResponse
+	(*ResetAgentPasswordRequest)(nil),        // 22: auth.v1.ResetAgentPasswordRequest
+	(*ResetAgentPasswordResponse)(nil),       // 23: auth.v1.ResetAgentPasswordResponse
+	(*RotateAgentCredentialRequest)(nil),     // 24: auth.v1.RotateAgentCredentialRequest
+	(*RotateAgentCredentialResponse)(nil),    // 25: auth.v1.RotateAgentCredentialResponse
+	(*RevokeAgentCredentialRequest)(nil),     // 26: auth.v1.RevokeAgentCredentialRequest
+	(*RevokeAgentCredentialResponse)(nil),    // 27: auth.v1.RevokeAgentCredentialResponse
+	(*PasskeyRegistrationBeginRequest)(nil),  // 28: auth.v1.PasskeyRegistrationBeginRequest
+	(*PasskeyRegistrationBeginResponse)(nil), // 29: auth.v1.PasskeyRegistrationBeginResponse
+	(*PasskeyRegistrationFinishRequest)(nil), // 30: auth.v1.PasskeyRegistrationFinishRequest
+	(*PasskeyCredential)(nil),                // 31: auth.v1.PasskeyCredential
+	(*PasskeyCredentialResponse)(nil),        // 32: auth.v1.PasskeyCredentialResponse
+	(*PasskeyLoginBeginRequest)(nil),         // 33: auth.v1.PasskeyLoginBeginRequest
+	(*PasskeyLoginBeginResponse)(nil),        // 34: auth.v1.PasskeyLoginBeginResponse
+	(*PasskeyLoginFinishRequest)(nil),        // 35: auth.v1.PasskeyLoginFinishRequest
+	(*ListPasskeysRequest)(nil),              // 36: auth.v1.ListPasskeysRequest
+	(*ListPasskeysResponse)(nil),             // 37: auth.v1.ListPasskeysResponse
+	(*RenamePasskeyRequest)(nil),             // 38: auth.v1.RenamePasskeyRequest
+	(*RevokePasskeyRequest)(nil),             // 39: auth.v1.RevokePasskeyRequest
+	(*RevokePasskeyResponse)(nil),            // 40: auth.v1.RevokePasskeyResponse
+	(*ChangePasswordRequest)(nil),            // 41: auth.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil),           // 42: auth.v1.ChangePasswordResponse
+	nil,                                      // 43: auth.v1.RegisterAgentRequest.MetadataEntry
 }
 var file_proto_auth_v1_auth_proto_depIdxs = []int32{
-	2,  // 0: auth.v1.Auth.RequestRegistrationEmailCode:input_type -> auth.v1.RegistrationEmailCodeRequest
-	0,  // 1: auth.v1.Auth.Register:input_type -> auth.v1.RegisterRequest
-	1,  // 2: auth.v1.Auth.Login:input_type -> auth.v1.LoginRequest
-	4,  // 3: auth.v1.Auth.ValidateToken:input_type -> auth.v1.ValidateTokenRequest
-	4,  // 4: auth.v1.Auth.ParseToken:input_type -> auth.v1.ValidateTokenRequest
-	7,  // 5: auth.v1.Auth.EnsureTestCredential:input_type -> auth.v1.EnsureTestCredentialRequest
-	9,  // 6: auth.v1.Auth.EnsureAdminCredential:input_type -> auth.v1.EnsureAdminCredentialRequest
-	3,  // 7: auth.v1.Auth.RequestRegistrationEmailCode:output_type -> auth.v1.RegistrationEmailCodeResponse
-	5,  // 8: auth.v1.Auth.Register:output_type -> auth.v1.AuthResponse
-	5,  // 9: auth.v1.Auth.Login:output_type -> auth.v1.AuthResponse
-	6,  // 10: auth.v1.Auth.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
-	6,  // 11: auth.v1.Auth.ParseToken:output_type -> auth.v1.ValidateTokenResponse
-	8,  // 12: auth.v1.Auth.EnsureTestCredential:output_type -> auth.v1.EnsureTestCredentialResponse
-	10, // 13: auth.v1.Auth.EnsureAdminCredential:output_type -> auth.v1.EnsureAdminCredentialResponse
-	7,  // [7:14] is the sub-list for method output_type
-	0,  // [0:7] is the sub-list for method input_type
-	0,  // [0:0] is the sub-list for extension type_name
-	0,  // [0:0] is the sub-list for extension extendee
-	0,  // [0:0] is the sub-list for field type_name
+	43, // 0: auth.v1.RegisterAgentRequest.metadata:type_name -> auth.v1.RegisterAgentRequest.MetadataEntry
+	31, // 1: auth.v1.PasskeyCredentialResponse.credential:type_name -> auth.v1.PasskeyCredential
+	31, // 2: auth.v1.ListPasskeysResponse.credentials:type_name -> auth.v1.PasskeyCredential
+	2,  // 3: auth.v1.Auth.RequestRegistrationEmailCode:input_type -> auth.v1.RegistrationEmailCodeRequest
+	0,  // 4: auth.v1.Auth.Register:input_type -> auth.v1.RegisterRequest
+	1,  // 5: auth.v1.Auth.Login:input_type -> auth.v1.LoginRequest
+	4,  // 6: auth.v1.Auth.SendLoginEmailCode:input_type -> auth.v1.LoginEmailCodeRequest
+	6,  // 7: auth.v1.Auth.LoginWithEmailCode:input_type -> auth.v1.LoginWithEmailCodeRequest
+	7,  // 8: auth.v1.Auth.ValidateToken:input_type -> auth.v1.ValidateTokenRequest
+	7,  // 9: auth.v1.Auth.ParseToken:input_type -> auth.v1.ValidateTokenRequest
+	10, // 10: auth.v1.Auth.EnsureTestCredential:input_type -> auth.v1.EnsureTestCredentialRequest
+	12, // 11: auth.v1.Auth.EnsureAdminCredential:input_type -> auth.v1.EnsureAdminCredentialRequest
+	14, // 12: auth.v1.Auth.RegisterAgent:input_type -> auth.v1.RegisterAgentRequest
+	1,  // 13: auth.v1.Auth.LoginAgent:input_type -> auth.v1.LoginRequest
+	16, // 14: auth.v1.Auth.VerifyAgentEmail:input_type -> auth.v1.VerifyAgentEmailRequest
+	18, // 15: auth.v1.Auth.ResendAgentVerification:input_type -> auth.v1.ResendAgentVerificationRequest
+	20, // 16: auth.v1.Auth.RequestAgentPasswordReset:input_type -> auth.v1.AgentPasswordResetRequest
+	22, // 17: auth.v1.Auth.ResetAgentPassword:input_type -> auth.v1.ResetAgentPasswordRequest
+	24, // 18: auth.v1.Auth.RotateAgentCredential:input_type -> auth.v1.RotateAgentCredentialRequest
+	26, // 19: auth.v1.Auth.RevokeAgentCredential:input_type -> auth.v1.RevokeAgentCredentialRequest
+	28, // 20: auth.v1.Auth.PasskeyRegistrationBegin:input_type -> auth.v1.PasskeyRegistrationBeginRequest
+	30, // 21: auth.v1.Auth.PasskeyRegistrationFinish:input_type -> auth.v1.PasskeyRegistrationFinishRequest
+	33, // 22: auth.v1.Auth.PasskeyLoginBegin:input_type -> auth.v1.PasskeyLoginBeginRequest
+	35, // 23: auth.v1.Auth.PasskeyLoginFinish:input_type -> auth.v1.PasskeyLoginFinishRequest
+	36, // 24: auth.v1.Auth.ListPasskeys:input_type -> auth.v1.ListPasskeysRequest
+	38, // 25: auth.v1.Auth.RenamePasskey:input_type -> auth.v1.RenamePasskeyRequest
+	39, // 26: auth.v1.Auth.RevokePasskey:input_type -> auth.v1.RevokePasskeyRequest
+	41, // 27: auth.v1.Auth.ChangePassword:input_type -> auth.v1.ChangePasswordRequest
+	3,  // 28: auth.v1.Auth.RequestRegistrationEmailCode:output_type -> auth.v1.RegistrationEmailCodeResponse
+	8,  // 29: auth.v1.Auth.Register:output_type -> auth.v1.AuthResponse
+	8,  // 30: auth.v1.Auth.Login:output_type -> auth.v1.AuthResponse
+	5,  // 31: auth.v1.Auth.SendLoginEmailCode:output_type -> auth.v1.LoginEmailCodeResponse
+	8,  // 32: auth.v1.Auth.LoginWithEmailCode:output_type -> auth.v1.AuthResponse
+	9,  // 33: auth.v1.Auth.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
+	9,  // 34: auth.v1.Auth.ParseToken:output_type -> auth.v1.ValidateTokenResponse
+	11, // 35: auth.v1.Auth.EnsureTestCredential:output_type -> auth.v1.EnsureTestCredentialResponse
+	13, // 36: auth.v1.Auth.EnsureAdminCredential:output_type -> auth.v1.EnsureAdminCredentialResponse
+	15, // 37: auth.v1.Auth.RegisterAgent:output_type -> auth.v1.RegisterAgentResponse
+	8,  // 38: auth.v1.Auth.LoginAgent:output_type -> auth.v1.AuthResponse
+	17, // 39: auth.v1.Auth.VerifyAgentEmail:output_type -> auth.v1.VerifyAgentEmailResponse
+	19, // 40: auth.v1.Auth.ResendAgentVerification:output_type -> auth.v1.ResendAgentVerificationResponse
+	21, // 41: auth.v1.Auth.RequestAgentPasswordReset:output_type -> auth.v1.AgentPasswordResetResponse
+	23, // 42: auth.v1.Auth.ResetAgentPassword:output_type -> auth.v1.ResetAgentPasswordResponse
+	25, // 43: auth.v1.Auth.RotateAgentCredential:output_type -> auth.v1.RotateAgentCredentialResponse
+	27, // 44: auth.v1.Auth.RevokeAgentCredential:output_type -> auth.v1.RevokeAgentCredentialResponse
+	29, // 45: auth.v1.Auth.PasskeyRegistrationBegin:output_type -> auth.v1.PasskeyRegistrationBeginResponse
+	32, // 46: auth.v1.Auth.PasskeyRegistrationFinish:output_type -> auth.v1.PasskeyCredentialResponse
+	34, // 47: auth.v1.Auth.PasskeyLoginBegin:output_type -> auth.v1.PasskeyLoginBeginResponse
+	8,  // 48: auth.v1.Auth.PasskeyLoginFinish:output_type -> auth.v1.AuthResponse
+	37, // 49: auth.v1.Auth.ListPasskeys:output_type -> auth.v1.ListPasskeysResponse
+	32, // 50: auth.v1.Auth.RenamePasskey:output_type -> auth.v1.PasskeyCredentialResponse
+	40, // 51: auth.v1.Auth.RevokePasskey:output_type -> auth.v1.RevokePasskeyResponse
+	42, // 52: auth.v1.Auth.ChangePassword:output_type -> auth.v1.ChangePasswordResponse
+	28, // [28:53] is the sub-list for method output_type
+	3,  // [3:28] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_proto_auth_v1_auth_proto_init() }
@@ -957,7 +3210,7 @@ func file_proto_auth_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_auth_v1_auth_proto_rawDesc), len(file_proto_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   44,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

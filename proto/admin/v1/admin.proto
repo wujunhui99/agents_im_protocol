@@ -30,7 +30,8 @@ service Admin {
 message AdminUser {
   string user_id = 1;
   string account_id = 2;
-  string identifier = 3;
+  // Deprecated: 不再赋值；管理后台展示 email。
+  string identifier = 3 [deprecated = true];
   string display_name = 4;
   string name = 5;
   string gender = 6;
@@ -41,6 +42,10 @@ message AdminUser {
   string avatar_url = 11;
   string created_at = 12;
   string updated_at = 13;
+  string email = 14;
+  // public_user_id / public_avatar_media_id: 对外 public_id 层（issue #704）。
+  string public_user_id = 15;
+  string public_avatar_media_id = 16;
 }
 
 message AdminMessage {
@@ -61,6 +66,13 @@ message AdminMessage {
   bool allow_recursive_trigger = 15;
   int64 send_time = 16;
   int64 created_at = 17;
+  // public_*: 对外 public_id 层（issue #704）。
+  string public_server_msg_id = 18;
+  string public_sender_id = 19;
+  string public_receiver_id = 20;
+  string public_group_id = 21;
+  string public_agent_account_id = 22;
+  string public_trigger_server_msg_id = 23;
 }
 
 message AdminConversation {
@@ -80,6 +92,9 @@ message AdminFriend {
   AdminUser friend = 5;
   string created_at = 6;
   string updated_at = 7;
+  // public_user_id / public_friend_id: 对外 public_id 层（issue #704）。
+  string public_user_id = 8;
+  string public_friend_id = 9;
 }
 
 message AdminFeedback {
@@ -187,6 +202,7 @@ message AdminAgentPythonExec {
 }
 
 message AdminDashboardTotals {
+  // human 账号总数（admin/user/test；不含 agent）。
   int64 users = 1;
   int64 conversations = 2;
   int64 messages = 3;
@@ -198,10 +214,18 @@ message DashboardRequest {
   int32 limit = 1;
 }
 
+message DailyNewHumanUsers {
+  // Asia/Shanghai 自然日，格式 YYYY-MM-DD。
+  string date = 1;
+  int64 count = 2;
+}
+
 message DashboardResponse {
   AdminDashboardTotals totals = 1;
   repeated AdminLLMTrace recent_traces = 2;
   repeated AdminConversation recent_conversations = 3;
+  // 最近 30 天每个自然日新增的 human 账号（排除 agent），日期升序、含零值。
+  repeated DailyNewHumanUsers daily_new_human_users = 4;
 }
 
 message ConversationMessagesRequest {
@@ -313,11 +337,18 @@ message FeedbackCreateRequest {
   string page_url = 6;
   string user_agent = 7;
   google.protobuf.Struct client_meta = 8;
+  // Optional client-generated idempotency key. When set, CreateFeedback is
+  // idempotent for (user_id, client_request_id) and enforces the daily MCP
+  // feedback quota for that user. Empty keeps the existing human-feedback path.
+  string client_request_id = 9;
 }
 
 message FeedbackCreateResponse {
   string feedback_id = 1;
   string status = 2;
+  // True when client_request_id matched an existing feedback row and no new
+  // row was created.
+  bool deduplicated = 3;
 }
 
 message TaskReportListRequest {
