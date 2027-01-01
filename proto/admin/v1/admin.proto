@@ -222,6 +222,8 @@ message ConversationMessagesResponse {
 message UserSearchRequest {
   string query = 1;
   int32 limit = 2;
+  // 按 account_type 精确筛选（user/agent/admin/test）；空字符串表示不筛选。
+  string account_type = 3;
 }
 
 message UserSearchResponse {

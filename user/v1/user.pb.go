@@ -546,9 +546,11 @@ func (x *GetUsersByIDsResponse) GetUsers() []*UserEntity {
 }
 
 type SearchAccountsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
-	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Query string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Limit int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	// 按 account_type 精确筛选（user/agent/admin/test）；空字符串表示不筛选。
+	AccountType   string `protobuf:"bytes,3,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -595,6 +597,13 @@ func (x *SearchAccountsRequest) GetLimit() int32 {
 		return x.Limit
 	}
 	return 0
+}
+
+func (x *SearchAccountsRequest) GetAccountType() string {
+	if x != nil {
+		return x.AccountType
+	}
+	return ""
 }
 
 type SearchAccountsResponse struct {
@@ -1066,10 +1075,11 @@ const file_proto_user_v1_user_proto_rawDesc = "" +
 	"\x14GetUsersByIDsRequest\x12\x19\n" +
 	"\buser_ids\x18\x01 \x03(\tR\auserIds\"B\n" +
 	"\x15GetUsersByIDsResponse\x12)\n" +
-	"\x05users\x18\x01 \x03(\v2\x13.user.v1.UserEntityR\x05users\"C\n" +
+	"\x05users\x18\x01 \x03(\v2\x13.user.v1.UserEntityR\x05users\"f\n" +
 	"\x15SearchAccountsRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\"C\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12!\n" +
+	"\faccount_type\x18\x03 \x01(\tR\vaccountType\"C\n" +
 	"\x16SearchAccountsResponse\x12)\n" +
 	"\x05users\x18\x01 \x03(\v2\x13.user.v1.UserEntityR\x05users\"\x16\n" +
 	"\x14CountAccountsRequest\"-\n" +

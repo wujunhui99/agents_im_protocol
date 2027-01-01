@@ -1739,9 +1739,11 @@ func (x *ConversationMessagesResponse) GetNextSeq() int64 {
 }
 
 type UserSearchRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
-	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Query string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Limit int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	// 按 account_type 精确筛选（user/agent/admin/test）；空字符串表示不筛选。
+	AccountType   string `protobuf:"bytes,3,opt,name=account_type,json=accountType,proto3" json:"account_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1788,6 +1790,13 @@ func (x *UserSearchRequest) GetLimit() int32 {
 		return x.Limit
 	}
 	return 0
+}
+
+func (x *UserSearchRequest) GetAccountType() string {
+	if x != nil {
+		return x.AccountType
+	}
+	return ""
 }
 
 type UserSearchResponse struct {
@@ -3309,10 +3318,11 @@ const file_proto_admin_v1_admin_proto_rawDesc = "" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x122\n" +
 	"\bmessages\x18\x02 \x03(\v2\x16.admin.v1.AdminMessageR\bmessages\x12\x15\n" +
 	"\x06is_end\x18\x03 \x01(\bR\x05isEnd\x12\x19\n" +
-	"\bnext_seq\x18\x04 \x01(\x03R\anextSeq\"?\n" +
+	"\bnext_seq\x18\x04 \x01(\x03R\anextSeq\"b\n" +
 	"\x11UserSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\"?\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12!\n" +
+	"\faccount_type\x18\x03 \x01(\tR\vaccountType\"?\n" +
 	"\x12UserSearchResponse\x12)\n" +
 	"\x05users\x18\x01 \x03(\v2\x13.admin.v1.AdminUserR\x05users\"2\n" +
 	"\x11UserDetailRequest\x12\x1d\n" +
